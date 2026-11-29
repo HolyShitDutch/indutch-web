@@ -228,7 +228,18 @@ export class WebSpeaker {
 					finish(null);
 				};
 
-				audio.src = url;
+				const sameUrl =
+					(audio.currentSrc === url || audio.src === url) && audio.readyState >= 2;
+				if (sameUrl) {
+					try {
+						audio.currentTime = 0;
+					} catch {
+						// ignore
+					}
+				} else {
+					audio.src = url;
+					audio.load();
+				}
 				applyRate();
 
 				const playPromise = audio.play();
