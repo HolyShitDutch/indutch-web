@@ -26,15 +26,15 @@
 	// Step 1: multiple choice
 	const mcOptions = $derived(
 		lang === 'zh-Hant'
-			? ['早安', '晚安', '謝謝你', '多少錢？']
-			: ['good morning', 'good night', 'thank you', 'how much is it?']
+			? ['起司麵包', '黑咖啡', '腳踏車道', '陣雨']
+			: ['cheese sandwich', 'black coffee', 'bicycle lane', 'rain shower']
 	);
-	const mcAnswer = $derived(lang === 'zh-Hant' ? '晚安' : 'good night');
+	const mcAnswer = $derived(lang === 'zh-Hant' ? '起司麵包' : 'cheese sandwich');
 	let mcPicked = $state<string | null>(null);
 
 	// Step 2: sentence tiles
-	const tilePool = ['graag', 'koffie', 'ik', 'wil', 'een'];
-	const tileSolution = ['ik', 'wil', 'graag', 'een', 'koffie'];
+	const tilePool = ['probleem', 'hebben', 'serieus', 'we', 'een'];
+	const tileSolution = ['we', 'hebben', 'een', 'serieus', 'probleem'];
 	let placedIndices = $state<number[]>([]);
 	let tileGrade = $state<'correct' | 'almost' | 'wrong' | null>(null);
 
@@ -47,7 +47,7 @@
 		mcPicked = opt;
 		void focusIn('[data-demo-next]');
 		speaker.playChime(opt === mcAnswer ? 'correct' : 'wrong');
-		void speaker.speakTextFallback('welterusten', false);
+		void speaker.speakTextFallback('het broodje kaas', false);
 	}
 
 	function tapPoolTile(idx: number) {
@@ -57,7 +57,7 @@
 			const placedWords = placedIndices.map((i) => tilePool[i]);
 			tileGrade = gradeSentenceTiles(placedWords, tileSolution);
 			speaker.playChime(tileGrade === 'wrong' ? 'wrong' : 'correct');
-			void speaker.speakTextFallback('Ik wil graag een koffie.', false);
+			void speaker.speakTextFallback('We hebben een serieus probleem.', false);
 			void focusIn('[data-demo-replay]');
 		} else {
 			// The tapped tile is now disabled: keep focus on the next free tile (WCAG 2.4.3).
@@ -117,7 +117,7 @@
 			{mcPicked === mcAnswer ? t(lang, 'correct') : `${t(lang, 'notQuite')} ${t(lang, 'correctAnswer')}: ${mcAnswer}`}
 		{:else if step === 2 && tileGrade !== null}
 			{tileGrade === 'correct' ? t(lang, 'correct') : tileGrade === 'almost' ? t(lang, 'almost') : t(lang, 'notQuite')}
-			<span lang="nl">Ik wil graag een koffie.</span>
+			<span lang="nl">We hebben een serieus probleem.</span>
 		{/if}
 	</div>
 
@@ -131,16 +131,16 @@
 				{lang === 'zh-Hant' ? '1 · 聽荷蘭語發音' : '1 · Listen & Learn'}
 			</h3>
 			<div>
-				<p class="text-4xl font-black tracking-tight" lang="nl">gezellig</p>
-				<p class="mt-1 font-ipa text-base text-[var(--text-secondary)]">/ɣəˈzɛləx/</p>
+				<p class="text-4xl font-black tracking-tight" lang="nl">het ravefeest</p>
+				<p class="mt-1 font-ipa text-base text-[var(--text-secondary)]">/ˈreːf.feːst/</p>
 			</div>
 			<p class="text-xl font-semibold text-[var(--text-secondary)]">
-				{lang === 'zh-Hant' ? '溫馨愉快、很有氣氛的' : 'cozy, convivial, good vibes'}
+				{lang === 'zh-Hant' ? '電音派對' : 'rave party'}
 			</p>
 			<div class="flex justify-center gap-3">
 				<button
 					type="button"
-					onclick={() => speakDemo('gezellig', false)}
+					onclick={() => speakDemo('het ravefeest', false)}
 					class="rounded-2xl bg-accent-orange px-5 py-2.5 text-sm font-bold text-on-accent shadow-lg transition hover:brightness-110 active:scale-95 cursor-pointer"
 				>
 					<span aria-hidden="true">🔊</span>
@@ -148,7 +148,7 @@
 				</button>
 				<button
 					type="button"
-					onclick={() => speakDemo('gezellig', true)}
+					onclick={() => speakDemo('het ravefeest', true)}
 					aria-label={`${t(lang, 'playSlowly')} 0.6×`}
 					class="rounded-2xl bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-semibold transition hover:bg-accent-cyan/20 active:scale-95 cursor-pointer"
 				>
@@ -176,8 +176,8 @@
 				>
 					{lang === 'zh-Hant' ? '2 · 選擇正確意思' : '2 · Pick the Meaning'}
 				</h3>
-				<p class="mt-3 text-3xl font-black" lang="nl">welterusten</p>
-				<p class="mt-1 font-ipa text-base text-[var(--text-secondary)]">/ˈʋɛltəˌrʏstə(n)/</p>
+				<p class="mt-3 text-3xl font-black" lang="nl">het broodje kaas</p>
+				<p class="mt-1 font-ipa text-base text-[var(--text-secondary)]">/ˈbroːtʃə kaːs/</p>
 			</div>
 
 			<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" aria-labelledby="demo-mc-prompt">
@@ -221,10 +221,10 @@
 						<span aria-hidden="true">{mcPicked === mcAnswer ? '🎉' : '💡'}</span>
 						{#if mcPicked === mcAnswer}
 							{lang === 'zh-Hant' ? '答對了！' : 'Spot on!'}
-							<span lang="nl">welterusten</span>
-							{lang === 'zh-Hant' ? '就是晚安' : '= good night'}
+							<span lang="nl">het broodje kaas</span>
+							{lang === 'zh-Hant' ? '就是起司麵包' : '= cheese sandwich'}
 						{:else}
-							{lang === 'zh-Hant' ? '正確答案：晚安 (good night)' : 'Correct answer: good night'}
+							{lang === 'zh-Hant' ? '正確答案：起司麵包 (cheese sandwich)' : 'Correct answer: cheese sandwich'}
 						{/if}
 					</span>
 					<button
@@ -249,7 +249,7 @@
 					{lang === 'zh-Hant' ? '3 · 排句子練習' : '3 · Build the Sentence'}
 				</h3>
 				<p class="mt-3 text-xl font-bold">
-					{lang === 'zh-Hant' ? '我想要一杯咖啡。' : 'I would like a coffee.'}
+					{lang === 'zh-Hant' ? '我們有一個嚴重的問題。' : 'We have a serious problem.'}
 				</p>
 			</div>
 
@@ -305,7 +305,7 @@
 						{:else}
 							{lang === 'zh-Hant' ? '正確語序：' : 'Answer:'}
 						{/if}
-						<span lang="nl">Ik wil graag een koffie.</span>
+						<span lang="nl">We hebben een serieus probleem.</span>
 					</span>
 					<button
 						type="button"
