@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Raw brand palette (Dutch Rave neon). Use for decorative glows and backdrops only;
+   UI text, fills, borders and states must use the semantic tokens below. */
+@theme {
+	--color-rave-bg: #13092B;
+	--color-rave-deep: #1A0B3B;
+	--color-rave-card: #231347;
+	--color-rave-elevated: #2D195A;
+	--color-rave-orange: #FF6B00;
+	--color-rave-cyan: #00E5FF;
+	--color-rave-magenta: #FF2E93;
+	--color-rave-lime: #A8FF00;
+	--color-rave-light: #FAF8FF;
+	--font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", sans-serif;
+}
+
+/* Semantic theme tokens exposed as Tailwind colours, e.g. `bg-accent-orange`,
+   `text-accent-orange-text`, `text-on-accent`, `bg-accent-cyan/15`. */
+@theme inline {
+	--color-accent-orange: var(--accent-orange);
+	--color-accent-cyan: var(--accent-cyan);
+	--color-accent-magenta: var(--accent-magenta);
+	--color-accent-lime: var(--accent-lime);
+	--color-accent-orange-text: var(--accent-orange-text);
+	--color-accent-cyan-text: var(--accent-cyan-text);
+	--color-accent-magenta-text: var(--accent-magenta-text);
+	--color-accent-lime-text: var(--accent-lime-text);
+	--color-on-accent: var(--on-accent);
+	--color-star: var(--star);
+	--color-chart-review: var(--chart-review);
+	--color-focus-ring: var(--focus-ring);
+}
+
+/*
+ * Contrast contract (WCAG 2.2 AA), verified against page, card and subtle surfaces:
+ * - --text-*:            >= 4.5:1 on --bg-page / --bg-card / --bg-subtle / --bg-card-hover
+ * - --accent-*-text:     >= 4.5:1 on those surfaces AND on their own --accent-* tint up to /20
+ * - --on-accent:         >= 4.5:1 on every solid --accent-* fill (and the orange→magenta gradient)
+ * - --accent-*, --border-strong, --focus-ring, --star, --chart-review:
+ *                        >= 3:1 against page / card / subtle (non-text UI)
+ * Light mode uses deep, saturated variants; dark mode keeps the full neon rave palette.
+ */
+:root {
+	--bg-page: #FAF8FF;
+	--bg-card: #FFFFFF;
+	--bg-card-hover: #F3EEFF;
+	--bg-subtle: #F1ECFE;
+	--border-subtle: rgba(26, 11, 59, 0.1);
+	--border-strong: rgba(26, 11, 59, 0.5);
+	--text-primary: #1A0B3B;
+	--text-secondary: #5B4B7D;
+	--text-muted: #6B5C8C;
+
+	/* Fills, borders, bars, rings */
+	--accent-orange: #C2410C;
+	--accent-cyan: #007A99;
+	--accent-magenta: #C2185B;
+	--accent-lime: #2E7500;
+	/* Coloured text (also safe on the matching /10–/20 tint) */
+	--accent-orange-text: #9A3412;
+	--accent-cyan-text: #0E6378;
+	--accent-magenta-text: #A3164F;
+	--accent-lime-text: #2A5E00;
+	/* Text/icons placed on a solid accent fill */
+	--on-accent: #FFFFFF;
+
+	--star: #B45309;
+	--chart-review: #047857;
+	--focus-ring: #1A0B3B;
+	--countdown-overlay: rgba(0, 0, 0, 0.2);
+}
+
+.dark {
+	--bg-page: #13092B;
+	--bg-card: #231347;
+	--bg-card-hover: #2D195A;
+	--bg-subtle: #1A0B3B;
+	--border-subtle: rgba(255, 255, 255, 0.1);
+	--border-strong: rgba(255, 255, 255, 0.45);
+	--text-primary: #FAF8FF;
+	--text-secondary: #C5B8E4;
+	--text-muted: #A595CB;
+
+	--accent-orange: #FF6B00;
+	--accent-cyan: #00E5FF;
+	--accent-magenta: #FF2E93;
+	--accent-lime: #A8FF00;
+	--accent-orange-text: #FF8A3D;
+	--accent-cyan-text: #00E5FF;
+	--accent-magenta-text: #FF6BB0;
+	--accent-lime-text: #A8FF00;
+	--on-accent: #13092B;
+
+	--star: #FFC107;
+	--chart-review: #10B981;
+	--focus-ring: #00E5FF;
+	--countdown-overlay: rgba(255, 255, 255, 0.3);
+}
+
+html,
+body {
+	background-color: var(--bg-page);
+	color: var(--text-primary);
+	font-family: var(--font-sans);
+}
+
+/* Visible keyboard focus everywhere (WCAG 2.4.7 / 1.4.11) */
+:where(a, button, input, select, textarea, summary, dialog, [tabindex]:not([tabindex='-1'])):focus-visible {
+	outline: 3px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+/* Text inputs and selects show focus even when focused by pointer */
+:where(input:not([type='checkbox'], [type='radio']), select, textarea):focus {
+	outline: 3px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+/* Gradient wordmark: fall back to system text colour in forced-colours mode */
+.brand-wordmark {
+	background-image: linear-gradient(to right, var(--accent-orange), var(--accent-magenta), var(--accent-cyan));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+@media (forced-colors: active) {
+	.brand-wordmark {
+		background-image: none;
+		color: CanvasText;
+	}
+}
+
+.rave-backdrop {
+	background:
+		radial-gradient(600px circle at 10% 0%, rgba(255, 107, 0, 0.12), transparent 60%),
+		radial-gradient(500px circle at 95% 25%, rgba(255, 46, 147, 0.1), transparent 55%),
+		radial-gradient(500px circle at 50% 100%, rgba(0, 229, 255, 0.08), transparent 60%),
+		var(--bg-page);
+}
+
+.dark .rave-backdrop {
+	background:
+		radial-gradient(650px circle at 12% 0%, rgba(255, 107, 0, 0.18), transparent 60%),
+		radial-gradient(550px circle at 92% 20%, rgba(255, 46, 147, 0.16), transparent 55%),
+		radial-gradient(600px circle at 50% 100%, rgba(0, 229, 255, 0.12), transparent 60%),
+		var(--bg-page);
+}
+
+@layer components {
+	.card-surface {
+		background-color: var(--bg-card);
+		border: 1px solid var(--border-subtle);
+		box-shadow: 0 4px 20px rgba(19, 9, 43, 0.06);
+	}
+
+	.dark .card-surface {
+		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.32);
+	}
+}
+
+.glow-orange {
+	box-shadow: 0 0 24px rgba(255, 107, 0, 0.35);
+}
+
+.glow-cyan {
+	box-shadow: 0 0 24px rgba(0, 229, 255, 0.3);
+}
+
+.glow-magenta {
+	box-shadow: 0 0 24px rgba(255, 46, 147, 0.3);
+}
+
+.tabular-nums {
+	font-variant-numeric: tabular-nums;
+}
+
+.font-ipa {
+	font-family: 'Noto Sans', 'Andika', 'DejaVu Sans', sans-serif;
+	letter-spacing: 0.01em;
+}
+
+/* 3D Flashcard flip helpers */
+.perspective-1000 {
+	perspective: 1000px;
+}
+
+.preserve-3d {
+	transform-style: preserve-3d;
+}
+
+.backface-hidden {
+	backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+	transform: rotateY(180deg);
+}
+
+/* Native <dialog> backdrop (ConjugationModal) */
+dialog.modal-dialog::backdrop {
+	background: rgba(0, 0, 0, 0.6);
+	backdrop-filter: blur(4px);
+}
+
+/* Respect reduced-motion preferences (WCAG 2.2.2 / 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

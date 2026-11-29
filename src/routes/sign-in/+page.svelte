@@ -1,0 +1,153 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { api } from '$lib/api/client';
+	import { loginPasskeyToCookie, webauthnSupported, type PasskeyStep } from '$lib/api/webauthn';
+	import { t } from '$lib/i18n/strings';
+	import { settings } from '$lib/stores/settings.svelte';
+
+	let lang = $derived(settings.appLang);
+	let working = $state(false);
+	let step = $state<PasskeyStep | null>(null);
+	let error = $state<string | null>(null);
+	let devUsername = $state('dev');
+
+	const isDev = import.meta.env.DEV;
+
+	let stepMessage = $derived(
+		working && step === 'prompt'
+			? t(lang, 'passkeyWaiting')
+			: working && step === 'verify'
+				? t(lang, 'passkeyVerifying')
+				: ''
+	);
+
+	async function handlePasskeySignIn() {
+		error = null;
+		if (!webauthnSupported()) {
+			error = t(lang, 'passkeyUnsupported');
+			return;
+		}
+		working = true;
+		try {
+			await loginPasskeyToCookie((s) => (step = s));
+			await goto('/app');
+		} catch (err) {
+			error = err instanceof Error ? err.message : t(lang, 'signInFailed');
+		} finally {
+			working = false;
+			step = null;
+		}
+	}
+
+	async function handleDevSignIn(e: Event) {
+		e.preventDefault();
+		error = null;
+		const name = devUsername.trim();
+		if (!name) return;
+		working = true;
+		try {
+			await api.devSessionCookie(name);
+			await goto('/app');
+		} catch (err) {
+			error = err instanceof Error ? err.message : t(lang, 'devSignInFailed');
+		} finally {
+			working = false;
+		}
+	}
+</script>
+
+<svelte:head>
+	<title>{t(lang, 'signIn')} · InDutch</title>
+</svelte:head>
+
+<main id="main" class="rave-backdrop flex min-h-screen flex-col items-center justify-center px-5 py-12">
+	<a href="/" class="mb-8 flex items-center gap-3">
+		<img
+			src="/indutch-turkey.svg"
+			alt=""
+			class="h-12 w-12 rounded-2xl shadow-lg ring-2 ring-accent-orange/50"
+		/>
+		<span
+			class="brand-wordmark text-3xl font-black"
+		>
+			InDutch
+		</span>
+	</a>
+
+	<div class="card-surface w-full max-w-md rounded-3xl p-7 sm:p-8">
+		<div class="text-center">
+			<div
+				class="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-orange/15 text-3xl"
+				aria-hidden="true"
+			>
+				🔑
+			</div>
+			<h1 class="text-2xl font-black">{t(lang, 'signIn')}</h1>
+			<p class="mt-2 text-sm text-[var(--text-secondary)]">
+				{lang === 'zh-Hant'
+					? '免記密碼，使用裝置的通行密鑰即可安全登入並同步進度。'
+					: 'No passwords to remember — use your passkey to sign in and sync across devices.'}
+			</p>
+		</div>
+
+		<!-- Persistent live regions: errors are alerts, passkey progress is a status -->
+		<div role="alert" class="empty:hidden mt-5">{#if error}<p
+				id="form-error"
+				class="rounded-2xl border border-accent-magenta bg-accent-magenta/10 px-4 py-3 text-sm font-medium text-accent-magenta-text"
+			>
+				{error}
+			</p>{/if}</div>
+		<p class="sr-only" role="status" aria-live="polite">{stepMessage}</p>
+
+		<div class="mt-6 space-y-3">
+			<button
+				type="button"
+				disabled={working}
+				onclick={handlePasskeySignIn}
+				aria-busy={working}
+				class="glow-orange w-full rounded-2xl bg-gradient-to-r from-accent-orange to-accent-magenta px-5 py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 disabled:opacity-70 cursor-pointer"
+			>
+				{#if stepMessage}
+					{stepMessage}
+				{:else}
+					{t(lang, 'passkeySignIn')}
+				{/if}
+			</button>
+
+			<a
+				href="/sign-up"
+				class="block w-full rounded-2xl bg-[var(--bg-subtle)] px-5 py-3 text-center text-sm font-bold text-[var(--text-primary)] transition hover:bg-[var(--bg-card-hover)]"
+			>
+				{t(lang, 'signUp')}
+			</a>
+		</div>
+
+		{#if isDev}
+			<div class="mt-7 border-t border-[var(--border-subtle)] pt-5">
+				<p class="mb-2 text-xs font-bold tracking-wider text-accent-cyan-text uppercase">
+					<label for="dev-username">
+					{t(lang, 'devQuickSignIn')}</label>
+				</p>
+				<form onsubmit={handleDevSignIn} class="flex gap-2">
+					<input
+						id="dev-username"
+						type="text"
+						bind:value={devUsername}
+						autocomplete="username"
+						autocapitalize="off"
+						spellcheck="false"
+						placeholder="username"
+						class="min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 py-2 text-sm focus:border-accent-cyan"
+					/>
+					<button
+						type="submit"
+						disabled={working}
+						class="rounded-xl bg-accent-cyan px-4 py-2 text-sm font-extrabold text-on-accent transition hover:brightness-110 disabled:opacity-70 cursor-pointer"
+					>
+						Dev Login
+					</button>
+				</form>
+			</div>
+		{/if}
+	</div>
+</main>

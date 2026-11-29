@@ -1,0 +1,87 @@
+---
+# Builds indutch-web locally and deploys its static build to /usr/local/lib/holyshit/web/current
+# independently of holy-shit-api.
+
+- name: Build and deploy indutch-web
+  hosts: all
+  become: true
+  tags: deploy
+
+  vars:
+    app_name: holyshit
+    public_url: https://indutch.app
+    web_base_dir: "/usr/local/lib/{{ app_name }}/web"
+    release_timestamp: "{{ ansible_facts['date_time'].iso8601_basic_short }}"
+    target_dir: "{{ web_base_dir }}/releases/{{ release_timestamp }}"
+    code_dir: ".."
+
+  tasks:
+    - name: Build the web release
+      delegate_to: localhost
+      become: false
+      run_once: true
+      ansible.builtin.command:
+        cmd: bash deploy/build-release.sh
+        chdir: "{{ code_dir }}"
+
+    - name: Create the web release directory
+      ansible.builtin.file:
+        path: "{{ target_dir }}"
+        state: directory
+        owner: "{{ ansible_user | default('deploy') }}"
+        group: "{{ app_name }}"
+        mode: "0755"
+
+    - name: Unpack the web release
+      ansible.builtin.unarchive:
+        src: "{{ code_dir }}/rel/release.tar.gz"
+        dest: "{{ target_dir }}"
+        owner: "{{ ansible_user | default('deploy') }}"
+        group: "{{ app_name }}"
+
+    - name: Make the web release current
+      ansible.builtin.file:
+        src: "{{ target_dir }}"
+        dest: "{{ web_base_dir }}/current"
+        state: link
+        force: true
+
+    - name: Check that Caddy serves the InDutch landing page
+      delegate_to: localhost
+      become: false
+      run_once: true
+      ansible.builtin.uri:
+        url: "{{ public_url }}/"
+        return_content: true
+      register: landing_page
+      failed_when: landing_page.status != 200 or 'InDutch' not in landing_page.content
+
+    - name: Check that SPA fallback serves /app
+      delegate_to: localhost
+      become: false
+      run_once: true
+      ansible.builtin.uri:
+        url: "{{ public_url }}/app"
+        status_code: [200]
+
+- name: Remove old web releases
+  hosts: all
+  become: true
+  tags: clean
+
+  vars:
+    web_base_dir: /usr/local/lib/holyshit/web
+    keep_releases: 5
+
+  tasks:
+    - name: List the web releases
+      ansible.builtin.find:
+        paths: "{{ web_base_dir }}/releases"
+        file_type: directory
+      register: releases
+
+    - name: Delete all but the newest releases
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop: "{{ (releases.files | map(attribute='path') | sort(reverse=True))[keep_releases:] }}"

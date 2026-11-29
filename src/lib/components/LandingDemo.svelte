@@ -1,0 +1,322 @@
+<script lang="ts">
+	import { gradeSentenceTiles } from '$lib/domain/sentenceTiles';
+	import { speaker } from '$lib/domain/speaker';
+	import type { Language } from '$lib/domain/types';
+	import { t } from '$lib/i18n/strings';
+	import { tick } from 'svelte';
+
+	let { lang }: { lang: Language } = $props();
+
+	let step = $state<0 | 1 | 2>(0);
+	let rootEl = $state<HTMLElement | null>(null);
+
+	/** Change card; when the trigger lives inside the card it disappears, so move focus to the new card heading. */
+	async function goStep(next: 0 | 1 | 2, moveFocus = true) {
+		step = next;
+		if (!moveFocus) return;
+		await tick();
+		rootEl?.querySelector<HTMLElement>('[data-demo-focus]')?.focus();
+	}
+
+	async function focusIn(selector: string) {
+		await tick();
+		rootEl?.querySelector<HTMLElement>(selector)?.focus();
+	}
+
+	// Step 1: multiple choice
+	const mcOptions = $derived(
+		lang === 'zh-Hant'
+			? ['早安', '晚安', '謝謝你', '多少錢？']
+			: ['good morning', 'good night', 'thank you', 'how much is it?']
+	);
+	const mcAnswer = $derived(lang === 'zh-Hant' ? '晚安' : 'good night');
+	let mcPicked = $state<string | null>(null);
+
+	// Step 2: sentence tiles
+	const tilePool = ['graag', 'koffie', 'ik', 'wil', 'een'];
+	const tileSolution = ['ik', 'wil', 'graag', 'een', 'koffie'];
+	let placedIndices = $state<number[]>([]);
+	let tileGrade = $state<'correct' | 'almost' | 'wrong' | null>(null);
+
+	function speakDemo(text: string, slow = false) {
+		void speaker.speakTextFallback(text, slow);
+	}
+
+	function pickMc(opt: string) {
+		if (mcPicked !== null) return;
+		mcPicked = opt;
+		void focusIn('[data-demo-next]');
+		speaker.playChime(opt === mcAnswer ? 'correct' : 'wrong');
+		void speaker.speakTextFallback('welterusten', false);
+	}
+
+	function tapPoolTile(idx: number) {
+		if (tileGrade !== null || placedIndices.includes(idx)) return;
+		placedIndices = [...placedIndices, idx];
+		if (placedIndices.length === tilePool.length) {
+			const placedWords = placedIndices.map((i) => tilePool[i]);
+			tileGrade = gradeSentenceTiles(placedWords, tileSolution);
+			speaker.playChime(tileGrade === 'wrong' ? 'wrong' : 'correct');
+			void speaker.speakTextFallback('Ik wil graag een koffie.', false);
+			void focusIn('[data-demo-replay]');
+		} else {
+			// The tapped tile is now disabled: keep focus on the next free tile (WCAG 2.4.3).
+			for (let s = 1; s < tilePool.length; s++) {
+				const next = (idx + s) % tilePool.length;
+				if (!placedIndices.includes(next)) {
+					void focusIn(`[data-demo-pool="${next}"]`);
+					break;
+				}
+			}
+		}
+	}
+
+	function removePlaced(pos: number) {
+		if (tileGrade !== null) return;
+		const tileIdx = placedIndices[pos];
+		placedIndices = placedIndices.filter((_, i) => i !== pos);
+		void focusIn(`[data-demo-pool="${tileIdx}"]`);
+	}
+
+	function resetDemo() {
+		mcPicked = null;
+		placedIndices = [];
+		tileGrade = null;
+		void goStep(0);
+	}
+</script>
+
+<div class="card-surface overflow-hidden rounded-3xl p-6 sm:p-8" bind:this={rootEl}>
+	<div class="mb-6 flex items-center justify-between">
+		<div class="flex items-center gap-1" role="group" aria-label={t(lang, 'tryDemoTitle')}>
+			{#each [0, 1, 2] as idx}
+				<!-- 24×24 hit area around a small visual dot (WCAG 2.5.8) -->
+				<button
+					type="button"
+					onclick={() => goStep(idx as 0 | 1 | 2, false)}
+					aria-current={step === idx ? 'step' : undefined}
+					aria-label={t(lang, 'demoCard', { n: idx + 1 })}
+					class="group flex h-6 min-w-6 items-center justify-center cursor-pointer"
+				>
+					<span
+						class="block h-2.5 rounded-full transition-all {step === idx
+							? 'w-10 bg-gradient-to-r from-accent-orange to-accent-magenta'
+							: 'w-2.5 bg-[var(--border-strong)] group-hover:bg-accent-orange'}"
+					></span>
+				</button>
+			{/each}
+		</div>
+		<span class="rounded-full bg-accent-cyan/15 px-3 py-1 text-xs font-bold text-accent-cyan-text">
+			{step + 1} / 3
+		</span>
+	</div>
+
+	<!-- Persistent live region for quiz feedback (WCAG 4.1.3) -->
+	<div role="status" aria-live="polite" class="sr-only">
+		{#if step === 1 && mcPicked !== null}
+			{mcPicked === mcAnswer ? t(lang, 'correct') : `${t(lang, 'notQuite')} ${t(lang, 'correctAnswer')}: ${mcAnswer}`}
+		{:else if step === 2 && tileGrade !== null}
+			{tileGrade === 'correct' ? t(lang, 'correct') : tileGrade === 'almost' ? t(lang, 'almost') : t(lang, 'notQuite')}
+			<span lang="nl">Ik wil graag een koffie.</span>
+		{/if}
+	</div>
+
+	{#if step === 0}
+		<div class="space-y-5 text-center">
+			<h3
+				tabindex="-1"
+				data-demo-focus
+				class="inline-block rounded-full bg-accent-orange/15 px-3 py-1 text-xs font-bold text-accent-orange-text outline-none"
+			>
+				{lang === 'zh-Hant' ? '1 · 聽荷蘭語發音' : '1 · Listen & Learn'}
+			</h3>
+			<div>
+				<p class="text-4xl font-black tracking-tight" lang="nl">gezellig</p>
+				<p class="mt-1 font-ipa text-base text-[var(--text-secondary)]">/ɣəˈzɛləx/</p>
+			</div>
+			<p class="text-xl font-semibold text-[var(--text-secondary)]">
+				{lang === 'zh-Hant' ? '溫馨愉快、很有氣氛的' : 'cozy, convivial, good vibes'}
+			</p>
+			<div class="flex justify-center gap-3">
+				<button
+					type="button"
+					onclick={() => speakDemo('gezellig', false)}
+					class="rounded-2xl bg-accent-orange px-5 py-2.5 text-sm font-bold text-on-accent shadow-lg transition hover:brightness-110 active:scale-95 cursor-pointer"
+				>
+					<span aria-hidden="true">🔊</span>
+					{lang === 'zh-Hant' ? '正常語速' : 'Listen'}
+				</button>
+				<button
+					type="button"
+					onclick={() => speakDemo('gezellig', true)}
+					aria-label={`${t(lang, 'playSlowly')} 0.6×`}
+					class="rounded-2xl bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-semibold transition hover:bg-accent-cyan/20 active:scale-95 cursor-pointer"
+				>
+					<span aria-hidden="true">🐢</span> 0.6×
+				</button>
+			</div>
+			<div class="pt-2">
+				<button
+					type="button"
+					onclick={() => goStep(1)}
+					class="text-sm font-bold text-accent-orange-text underline-offset-2 hover:underline cursor-pointer"
+				>
+					{lang === 'zh-Hant' ? '下一張示範卡' : 'Next demo card'} <span aria-hidden="true">→</span>
+				</button>
+			</div>
+		</div>
+	{:else if step === 1}
+		<div class="space-y-5">
+			<div class="text-center">
+				<h3
+					tabindex="-1"
+					data-demo-focus
+					id="demo-mc-prompt"
+					class="inline-block rounded-full bg-accent-magenta/15 px-3 py-1 text-xs font-bold text-accent-magenta-text outline-none"
+				>
+					{lang === 'zh-Hant' ? '2 · 選擇正確意思' : '2 · Pick the Meaning'}
+				</h3>
+				<p class="mt-3 text-3xl font-black" lang="nl">welterusten</p>
+				<p class="mt-1 font-ipa text-base text-[var(--text-secondary)]">/ˈʋɛltəˌrʏstə(n)/</p>
+			</div>
+
+			<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" aria-labelledby="demo-mc-prompt">
+				{#each mcOptions as opt}
+					{@const isRight = mcPicked !== null && opt === mcAnswer}
+					{@const isWrong = mcPicked === opt && opt !== mcAnswer}
+					<button
+						type="button"
+						onclick={() => pickMc(opt)}
+						aria-disabled={mcPicked !== null}
+						class="flex items-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-left font-semibold transition active:scale-[0.98] cursor-pointer {isRight
+							? 'border-accent-lime bg-accent-lime/15 text-accent-lime-text'
+							: isWrong
+								? 'border-dashed border-accent-magenta bg-accent-magenta/10 text-accent-magenta-text'
+								: 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:border-accent-orange'}"
+					>
+						{#if isRight}
+							<span
+								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-lime text-xs font-black text-on-accent"
+								aria-hidden="true">✓</span
+							>
+						{:else if isWrong}
+							<span
+								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-magenta text-xs font-black text-on-accent"
+								aria-hidden="true">✕</span
+							>
+						{/if}
+						<span class="flex-1 {isWrong ? 'line-through decoration-2' : ''}">{opt}</span>
+						{#if isRight}
+							<span class="sr-only">({t(lang, 'correctAnswer')})</span>
+						{:else if isWrong}
+							<span class="sr-only">({t(lang, 'yourChoice')})</span>
+						{/if}
+					</button>
+				{/each}
+			</div>
+
+			{#if mcPicked !== null}
+				<div class="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-subtle)] px-4 py-3">
+					<span class="text-sm font-bold">
+						<span aria-hidden="true">{mcPicked === mcAnswer ? '🎉' : '💡'}</span>
+						{#if mcPicked === mcAnswer}
+							{lang === 'zh-Hant' ? '答對了！' : 'Spot on!'}
+							<span lang="nl">welterusten</span>
+							{lang === 'zh-Hant' ? '就是晚安' : '= good night'}
+						{:else}
+							{lang === 'zh-Hant' ? '正確答案：晚安 (good night)' : 'Correct answer: good night'}
+						{/if}
+					</span>
+					<button
+						type="button"
+						data-demo-next
+						onclick={() => goStep(2)}
+						class="shrink-0 rounded-xl bg-accent-orange px-4 py-1.5 text-sm font-bold text-on-accent cursor-pointer"
+					>
+						{lang === 'zh-Hant' ? '下一題' : 'Next'} <span aria-hidden="true">→</span>
+					</button>
+				</div>
+			{/if}
+		</div>
+	{:else}
+		<div class="space-y-5">
+			<div class="text-center">
+				<h3
+					tabindex="-1"
+					data-demo-focus
+					class="inline-block rounded-full bg-accent-lime/15 px-3 py-1 text-xs font-bold text-accent-lime-text outline-none"
+				>
+					{lang === 'zh-Hant' ? '3 · 排句子練習' : '3 · Build the Sentence'}
+				</h3>
+				<p class="mt-3 text-xl font-bold">
+					{lang === 'zh-Hant' ? '我想要一杯咖啡。' : 'I would like a coffee.'}
+				</p>
+			</div>
+
+			<div
+				role="group"
+				aria-label={t(lang, 'yourAnswer')}
+				lang="nl"
+				class="flex min-h-20 flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] p-3"
+			>
+				{#each placedIndices as tileIdx, pos}
+					<button
+						type="button"
+						onclick={() => removePlaced(pos)}
+						class="rounded-xl bg-accent-orange/15 px-3.5 py-2 font-bold text-accent-orange-text ring-1 ring-accent-orange transition active:scale-95 cursor-pointer"
+					>
+						{tilePool[tileIdx]}
+					</button>
+				{/each}
+			</div>
+
+			<div class="flex flex-wrap justify-center gap-2" lang="nl">
+				{#each tilePool as word, idx}
+					{@const used = placedIndices.includes(idx)}
+					<button
+						type="button"
+						data-demo-pool={idx}
+						disabled={used || tileGrade !== null}
+						aria-hidden={used ? 'true' : undefined}
+						onclick={() => tapPoolTile(idx)}
+						class="rounded-xl border px-3.5 py-2 font-semibold transition cursor-pointer {used
+							? 'border-transparent bg-[var(--border-subtle)] text-transparent'
+							: 'border-[var(--border-strong)] bg-[var(--bg-card)] hover:border-accent-orange active:scale-95'}"
+					>
+						{word}
+					</button>
+				{/each}
+			</div>
+
+			{#if tileGrade !== null}
+				<div
+					class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 px-4 py-3 {tileGrade === 'correct'
+						? 'border-accent-lime bg-accent-lime/10'
+						: tileGrade === 'almost'
+							? 'border-accent-orange bg-accent-orange/10'
+							: 'border-dashed border-accent-magenta bg-accent-magenta/10'}"
+				>
+					<span class="text-sm font-bold">
+						<span aria-hidden="true">{tileGrade === 'correct' ? '✓ 🔥' : tileGrade === 'almost' ? '⚠ ✨' : '✕ 💡'}</span>
+						{#if tileGrade === 'correct'}
+							<span lang="nl">Goed gedaan!</span>
+						{:else if tileGrade === 'almost'}
+							{lang === 'zh-Hant' ? '差一點！' : 'Almost!'}
+						{:else}
+							{lang === 'zh-Hant' ? '正確語序：' : 'Answer:'}
+						{/if}
+						<span lang="nl">Ik wil graag een koffie.</span>
+					</span>
+					<button
+						type="button"
+						data-demo-replay
+						onclick={resetDemo}
+						class="rounded-xl bg-accent-orange px-4 py-1.5 text-sm font-bold text-on-accent cursor-pointer"
+					>
+						{lang === 'zh-Hant' ? '再玩一次' : 'Replay demo'}
+					</button>
+				</div>
+			{/if}
+		</div>
+	{/if}
+</div>

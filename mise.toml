@@ -1,0 +1,9 @@
+[tools]
+node = "26"
+pnpm = "latest"
+ansible = { version = "latest", uvx_args = "--with-executables-from ansible-core" }
+
+[tasks.deploy]
+description = "Builds indutch-web and deploys it to indutch.app"
+dir = "deploy"
+run = "ansible-playbook deploy.yml"
