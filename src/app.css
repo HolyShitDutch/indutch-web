@@ -107,6 +107,10 @@ body {
 	font-family: var(--font-sans);
 }
 
+body {
+	padding-bottom: env(safe-area-inset-bottom);
+}
+
 /* Visible keyboard focus everywhere (WCAG 2.4.7 / 1.4.11) */
 :where(a, button, input, select, textarea, summary, dialog, [tabindex]:not([tabindex='-1'])):focus-visible {
 	outline: 3px solid var(--focus-ring);

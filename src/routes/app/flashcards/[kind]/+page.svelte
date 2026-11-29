@@ -72,6 +72,12 @@
 		}
 	}
 
+	function scrollToTop() {
+		if (typeof window !== 'undefined') {
+			window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+		}
+	}
+
 	function shuffleCards() {
 		const copy = [...cards];
 		for (let i = copy.length - 1; i > 0; i--) {
@@ -81,6 +87,7 @@
 		cards = copy;
 		index = 0;
 		flipped = false;
+		void tick().then(scrollToTop);
 		if (copy[0] && settings.flashcardsDutchFirst) {
 			void speaker.speakWord(copy[0]);
 		}
@@ -110,6 +117,7 @@
 		recordStudyDelta();
 		index = nextIdx;
 		flipped = false;
+		void tick().then(scrollToTop);
 		const c = cards[nextIdx];
 		if (c && settings.flashcardsDutchFirst) {
 			void speaker.speakWord(c);
@@ -145,6 +153,7 @@
 				speaker.stop();
 				speaker.playChime('complete');
 				finished = true;
+				void tick().then(scrollToTop);
 			}
 		}
 	}
@@ -192,7 +201,7 @@
 </svelte:head>
 
 <div class="flex min-h-screen flex-col">
-	<header class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/90 backdrop-blur-md">
+	<header class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
 		<div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
 			<a
 				href="/app"

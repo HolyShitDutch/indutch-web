@@ -25,9 +25,12 @@
 	/** Change card; when the trigger lives inside the card it disappears, so move focus to the new card heading. */
 	async function goStep(next: 0 | 1 | 2, moveFocus = true) {
 		step = next;
-		if (!moveFocus) return;
 		await tick();
-		rootEl?.querySelector<HTMLElement>('[data-demo-focus]')?.focus();
+		if (rootEl && rootEl.getBoundingClientRect().top < 0) {
+			rootEl.scrollIntoView({ block: 'start', behavior: 'instant' });
+		}
+		if (!moveFocus) return;
+		rootEl?.querySelector<HTMLElement>('[data-demo-focus]')?.focus({ preventScroll: true });
 	}
 
 	async function focusIn(selector: string) {

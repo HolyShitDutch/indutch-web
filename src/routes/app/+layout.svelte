@@ -87,7 +87,7 @@
 	{:else if app.initialized}
 		{#if !isImmersive}
 			<header
-				class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/85 backdrop-blur-md"
+				class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
 			>
 				<div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
 					<a href="/app" class="flex items-center gap-2.5">

@@ -80,12 +80,36 @@ export class WebSpeaker {
 	public preferredSlot: VoiceSlot = 1;
 	public chimesMuted = false;
 
+	private getAudio(): HTMLAudioElement | null {
+		if (typeof Audio === 'undefined') return null;
+		if (!this.audio) {
+			const el = new Audio();
+			el.preload = 'auto';
+			(el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
+			this.audio = el;
+		}
+		return this.audio;
+	}
+
 	stop(): void {
 		this.generation += 1;
 		if (this.audio) {
-			this.audio.pause();
-			this.audio.currentTime = 0;
-			this.audio = null;
+			this.audio.onloadedmetadata = null;
+			this.audio.onplay = null;
+			this.audio.onerror = null;
+			try {
+				this.audio.pause();
+			} catch {
+				// ignore
+			}
+			// Safari / iPadOS WebKit throws InvalidStateError if currentTime is set while readyState === 0.
+			if (this.audio.readyState > 0) {
+				try {
+					this.audio.currentTime = 0;
+				} catch {
+					// ignore
+				}
+			}
 		}
 		if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 			try {
@@ -120,11 +144,18 @@ export class WebSpeaker {
 	}
 
 	async speakExample(card: Card, slow = false): Promise<number> {
-		const clip = pickExampleClip(card, this.preferredSlot);
-		if (!clip || typeof Audio === 'undefined') return 0;
+		if (!card.example) return 0;
 		this.stop();
 		const gen = this.generation;
-		return (await this.playUrl(clip.url, slow, gen)) ?? 0;
+		const clip = pickExampleClip(card, this.preferredSlot);
+
+		if (clip && typeof Audio !== 'undefined') {
+			const ms = await this.playUrl(clip.url, slow, gen);
+			if (ms !== null) return ms;
+		}
+
+		if (gen !== this.generation) return 0;
+		return this.speakTts(card.example.dutch, slow, gen);
 	}
 
 	speakTextFallback(text: string, slow = false): Promise<number> {
@@ -141,58 +172,92 @@ export class WebSpeaker {
 	): Promise<number | null> {
 		return new Promise((resolve) => {
 			try {
-				const audio = new Audio(url);
-				this.audio = audio;
+				const audio = this.getAudio();
+				if (!audio) {
+					resolve(null);
+					return;
+				}
 				const rate = slow ? 0.6 : 1.0;
-				audio.playbackRate = rate;
-				// Preserve pitch across modern browsers
-				const a = audio as HTMLAudioElement & {
-					preservesPitch?: boolean;
-					webkitPreservesPitch?: boolean;
+				const applyRate = () => {
+					audio.defaultPlaybackRate = rate;
+					audio.playbackRate = rate;
+					const a = audio as HTMLAudioElement & {
+						preservesPitch?: boolean;
+						webkitPreservesPitch?: boolean;
+					};
+					a.preservesPitch = true;
+					a.webkitPreservesPitch = true;
 				};
-				a.preservesPitch = true;
-				a.webkitPreservesPitch = true;
+
+				let settled = false;
+				const finish = (value: number | null) => {
+					if (settled) return;
+					settled = true;
+					clearTimeout(timeout);
+					resolve(value);
+				};
 
 				const timeout = setTimeout(() => {
 					if (gen === this.generation) {
-						audio.pause();
-						resolve(null);
+						try {
+							audio.pause();
+						} catch {
+							// ignore
+						}
+						finish(null);
+					} else {
+						finish(0);
 					}
 				}, 5000);
 
 				audio.onloadedmetadata = () => {
 					if (gen !== this.generation) return;
+					applyRate();
 					if (Number.isFinite(audio.duration) && audio.duration > 0) {
 						const ms = (audio.duration / rate) * 1000;
 						onDuration?.(ms);
 					}
 				};
 
-				audio.onerror = () => {
-					clearTimeout(timeout);
-					resolve(null);
+				audio.onplay = () => {
+					if (gen !== this.generation) return;
+					applyRate();
 				};
 
-				audio
-					.play()
-					.then(() => {
-						clearTimeout(timeout);
-						if (gen !== this.generation) {
-							audio.pause();
-							resolve(0);
-							return;
-						}
-						const ms =
-							Number.isFinite(audio.duration) && audio.duration > 0
-								? (audio.duration / rate) * 1000
-								: 1200 / rate;
-						onDuration?.(ms);
-						resolve(ms);
-					})
-					.catch(() => {
-						clearTimeout(timeout);
-						resolve(null);
-					});
+				audio.onerror = () => {
+					finish(null);
+				};
+
+				audio.src = url;
+				applyRate();
+
+				const playPromise = audio.play();
+				if (playPromise && typeof playPromise.then === 'function') {
+					playPromise
+						.then(() => {
+							if (gen !== this.generation) {
+								try {
+									audio.pause();
+								} catch {
+									// ignore
+								}
+								finish(0);
+								return;
+							}
+							applyRate();
+							const ms =
+								Number.isFinite(audio.duration) && audio.duration > 0
+									? (audio.duration / rate) * 1000
+									: 1200 / rate;
+							onDuration?.(ms);
+							finish(ms);
+						})
+						.catch(() => {
+							finish(null);
+						});
+				} else {
+					finish(1200 / rate);
+				}
 			} catch {
 				resolve(null);
 			}
