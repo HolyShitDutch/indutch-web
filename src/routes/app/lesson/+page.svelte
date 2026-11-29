@@ -629,7 +629,7 @@
 	</div>
 {/snippet}
 
-<div class="flex min-h-screen flex-col">
+<div class="flex min-h-dvh flex-col">
 	<!-- Top Bar -->
 	<header class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
 		<div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
@@ -716,21 +716,21 @@
 			id="main"
 			tabindex="-1"
 			bind:this={mainEl}
-			class="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-between px-4 py-6 outline-none sm:px-6"
+			class="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-between px-4 pt-4 pb-0 outline-none sm:px-6 sm:pt-5"
 		>
-			<div class="space-y-6">
+			<div class="space-y-5 pb-4">
 				{#if currentExercise.kind.type === 'introduce'}
-					<div class="space-y-5 text-center">
+					<div class="space-y-4 text-center">
 						<span id="exercise-prompt" class="inline-block rounded-full bg-accent-cyan/15 px-3 py-1 text-xs font-bold text-accent-cyan-text">
 							{isSentence(currentExercise.card) ? t(lang, 'newSentence') : t(lang, 'newWord')}
 						</span>
 
 						{#if currentExercise.card.image}
-							<div class="flex flex-col items-center gap-1.5">
+							<div class="flex flex-col items-center gap-1">
 								<img
 									src={currentExercise.card.image.url}
 									alt=""
-									class="h-36 max-w-xs rounded-2xl object-contain shadow-md"
+									class="h-28 max-w-xs rounded-2xl object-contain shadow-md sm:h-32"
 								/>
 								<a
 									href={currentExercise.card.image.sourceUrl}
@@ -1041,149 +1041,153 @@
 				{/if}
 			</div>
 
-			<!-- Bottom Action / Feedback Bar -->
-			<div class="mt-8">
-				{#if currentExercise.kind.type === 'introduce'}
-					<div class="card-surface space-y-2.5 rounded-3xl p-4">
-						<button
-							type="button"
-							onclick={() => advance(currentExercise.id)}
-							class="glow-orange w-full rounded-2xl bg-accent-orange py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"
-						>
-							{t(lang, 'continueBtn')}
-						</button>
-						<button
-							type="button"
-							onclick={handleAlreadyKnow}
-							class="w-full rounded-2xl bg-[var(--bg-subtle)] py-3 text-sm font-bold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] cursor-pointer"
-						>
-							{t(lang, 'alreadyKnow')}
-						</button>
-					</div>
-				{:else if matchDone}
-					<div class="space-y-3 rounded-3xl border border-accent-lime bg-accent-lime/15 p-5">
-						<p class="flex items-center gap-1.5 text-lg font-black text-accent-lime-text">
-							<Check size={20} strokeWidth={3} aria-hidden="true" />
-							{t(lang, 'correct')}
-						</p>
-						<button
-							bind:this={continueBtnEl}
-							type="button"
-							onclick={() => advance(currentExercise.id)}
-							class="w-full rounded-2xl bg-accent-lime py-3.5 text-base font-extrabold text-on-accent cursor-pointer"
-						>
-							{t(lang, 'continueBtn')}
-						</button>
-					</div>
-				{:else if grade !== null}
-					<!-- Moving focus inside the panel (other than the auto-focused Continue) pauses auto-advance -->
-					<div
-						role="group"
-						aria-labelledby="feedback-heading"
-						onfocusin={(e) => {
-							if (e.target !== continueBtnEl) interruptAutoAdvance();
-						}}
-						class="space-y-4 rounded-3xl border p-5 {grade === 'correct'
-							? 'border-accent-lime bg-accent-lime/10'
-							: grade === 'almost'
-								? 'border-accent-orange bg-accent-orange/10'
-								: 'border-accent-magenta bg-accent-magenta/10'}"
-					>
-						<div class="flex items-center justify-between gap-2">
-							<p
-								id="feedback-heading"
-								class="flex items-center gap-1.5 text-lg font-black {grade === 'correct'
-									? 'text-accent-lime-text'
-									: grade === 'almost'
-										? 'text-accent-orange-text'
-										: 'text-accent-magenta-text'}"
-							>
-								{#if grade === 'correct'}
-									<Check size={20} strokeWidth={3} aria-hidden="true" /> {t(lang, 'correct')}
-								{:else if grade === 'almost'}
-									<TriangleAlert size={20} strokeWidth={2.5} aria-hidden="true" /> {t(lang, 'almost')}
-								{:else}
-									<X size={20} strokeWidth={3} aria-hidden="true" /> {t(lang, 'notQuite')}
-								{/if}
-							</p>
-						</div>
-
-						{#if grade !== 'correct'}
-							<p class="text-xs font-bold tracking-wide text-[var(--text-secondary)] uppercase">
-								{t(lang, 'correctAnswer')}
-							</p>
-						{/if}
-
-						<div class="flex flex-wrap items-center gap-2">
+			<!-- Bottom Action / Feedback Bar (sticky so Continue is always reachable on landscape iPads & phones) -->
+			{#if currentExercise.kind.type === 'introduce' || matchDone || grade !== null}
+				<div
+					class="sticky bottom-0 z-20 -mx-4 mt-4 bg-gradient-to-t from-[var(--bg-page)] via-[var(--bg-page)]/95 to-transparent px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6"
+				>
+					{#if currentExercise.kind.type === 'introduce'}
+						<div class="card-surface flex flex-col gap-2 rounded-3xl p-3 sm:flex-row-reverse sm:items-center">
 							<button
 								type="button"
-								onclick={() => {
-									interruptAutoAdvance();
-									void speaker.speakWord(currentExercise.card);
-								}}
-								class="inline-flex items-center gap-2 text-left text-lg font-bold transition hover:opacity-80 cursor-pointer"
+								onclick={() => advance(currentExercise.id)}
+								class="glow-orange w-full rounded-2xl bg-accent-orange py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer sm:flex-1"
 							>
-								<span>
-									<span lang="nl">{currentExercise.card.dutch}</span>{glossSeparator(meaningLang)}<span
-										lang={meaningLang}>{resolveText(currentExercise.card.translation, meaningLang)}</span
-									>
-								</span>
-								<Volume2 size={20} strokeWidth={2.25} class="shrink-0" aria-hidden="true" />
+								{t(lang, 'continueBtn')}
 							</button>
 							<button
 								type="button"
-								onclick={() => {
-									interruptAutoAdvance();
-									void speaker.speakWord(currentExercise.card, { slow: true });
-								}}
-								class="inline-flex items-center justify-center rounded-full bg-[var(--bg-subtle)] px-2.5 py-1 text-sm hover:bg-accent-cyan/20 cursor-pointer"
-								aria-label={t(lang, 'playSlowly')}
-								title={`${t(lang, 'playSlowly')} (0.6×)`}
+								onclick={handleAlreadyKnow}
+								class="w-full rounded-2xl bg-[var(--bg-subtle)] px-4 py-3 text-sm font-bold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] cursor-pointer sm:w-auto sm:shrink-0"
 							>
-								<Turtle size={18} strokeWidth={2.25} aria-hidden="true" />
+								{t(lang, 'alreadyKnow')}
 							</button>
 						</div>
-
-						{#if currentExercise.card.example}
-							<ExampleBlock card={currentExercise.card} onPlay={interruptAutoAdvance} />
-						{/if}
-
-						{#if currentExercise.card.conjugation}
+					{:else if matchDone}
+						<div class="space-y-2.5 rounded-3xl border border-accent-lime bg-[var(--bg-card)] p-4 shadow-xl ring-1 ring-accent-lime/25">
+							<p class="flex items-center gap-1.5 text-lg font-black text-accent-lime-text">
+								<Check size={20} strokeWidth={3} aria-hidden="true" />
+								{t(lang, 'correct')}
+							</p>
 							<button
+								bind:this={continueBtnEl}
 								type="button"
-								onclick={() => {
-									interruptAutoAdvance();
-									showConjugation = true;
-								}}
-								class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] px-3.5 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:border-accent-orange hover:text-accent-orange-text cursor-pointer"
+								onclick={() => advance(currentExercise.id)}
+								class="w-full rounded-2xl bg-accent-lime py-3.5 text-base font-extrabold text-on-accent cursor-pointer"
 							>
-								<ClipboardList size={14} strokeWidth={2.5} aria-hidden="true" />
-								{t(lang, 'conjugation')}
+								{t(lang, 'continueBtn')}
 							</button>
-						{/if}
-
-						<button
-							bind:this={continueBtnEl}
-							type="button"
-							onclick={() => advance(currentExercise.id)}
-							class="relative w-full overflow-hidden rounded-2xl py-3.5 text-base font-extrabold text-on-accent transition cursor-pointer {grade === 'correct'
-								? 'bg-accent-lime'
+						</div>
+					{:else if grade !== null}
+						<!-- Moving focus inside the panel (other than the auto-focused Continue) pauses auto-advance -->
+						<div
+							role="group"
+							aria-labelledby="feedback-heading"
+							onfocusin={(e) => {
+								if (e.target !== continueBtnEl) interruptAutoAdvance();
+							}}
+							class="space-y-3 rounded-3xl border bg-[var(--bg-card)] p-4 shadow-xl {grade === 'correct'
+								? 'border-accent-lime ring-1 ring-accent-lime/25'
 								: grade === 'almost'
-									? 'bg-accent-orange'
-									: 'bg-accent-magenta'}"
+									? 'border-accent-orange ring-1 ring-accent-orange/25'
+									: 'border-accent-magenta ring-1 ring-accent-magenta/25'}"
 						>
-							{#if countdown !== null}
-								<span
-									class="pointer-events-none absolute inset-y-0 left-0 bg-[var(--countdown-overlay)] transition-[width] duration-75"
-									style="width: {countdownPct}%"
-									aria-hidden="true"
-								></span>
-							{/if}
-							<span class="relative z-10">{t(lang, 'continueBtn')}</span>
-						</button>
-					</div>
-				{/if}
-			</div>
+							<div class="max-h-[34dvh] space-y-2.5 overflow-y-auto">
+								<div class="flex items-center justify-between gap-2">
+									<p
+										id="feedback-heading"
+										class="flex items-center gap-1.5 text-lg font-black {grade === 'correct'
+											? 'text-accent-lime-text'
+											: grade === 'almost'
+												? 'text-accent-orange-text'
+												: 'text-accent-magenta-text'}"
+									>
+										{#if grade === 'correct'}
+											<Check size={20} strokeWidth={3} aria-hidden="true" /> {t(lang, 'correct')}
+										{:else if grade === 'almost'}
+											<TriangleAlert size={20} strokeWidth={2.5} aria-hidden="true" /> {t(lang, 'almost')}
+										{:else}
+											<X size={20} strokeWidth={3} aria-hidden="true" /> {t(lang, 'notQuite')}
+										{/if}
+									</p>
+									{#if grade !== 'correct'}
+										<span class="text-xs font-bold tracking-wide text-[var(--text-secondary)] uppercase">
+											{t(lang, 'correctAnswer')}
+										</span>
+									{/if}
+								</div>
+
+								<div class="flex flex-wrap items-center gap-2">
+									<button
+										type="button"
+										onclick={() => {
+											interruptAutoAdvance();
+											void speaker.speakWord(currentExercise.card);
+										}}
+										class="inline-flex min-h-10 items-center gap-2 text-left text-base font-bold transition hover:opacity-80 cursor-pointer"
+									>
+										<span>
+											<span lang="nl">{currentExercise.card.dutch}</span>{glossSeparator(meaningLang)}<span
+												lang={meaningLang}>{resolveText(currentExercise.card.translation, meaningLang)}</span
+											>
+										</span>
+										<Volume2 size={18} strokeWidth={2.25} class="shrink-0" aria-hidden="true" />
+									</button>
+									<button
+										type="button"
+										onclick={() => {
+											interruptAutoAdvance();
+											void speaker.speakWord(currentExercise.card, { slow: true });
+										}}
+										class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-sm hover:bg-accent-cyan/20 cursor-pointer"
+										aria-label={t(lang, 'playSlowly')}
+										title={`${t(lang, 'playSlowly')} (0.6×)`}
+									>
+										<Turtle size={18} strokeWidth={2.25} aria-hidden="true" />
+									</button>
+									{#if currentExercise.card.conjugation}
+										<button
+											type="button"
+											onclick={() => {
+												interruptAutoAdvance();
+												showConjugation = true;
+											}}
+											class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:border-accent-orange hover:text-accent-orange-text cursor-pointer"
+										>
+											<ClipboardList size={14} strokeWidth={2.5} aria-hidden="true" />
+											{t(lang, 'conjugation')}
+										</button>
+									{/if}
+								</div>
+
+								{#if currentExercise.card.example}
+									<ExampleBlock card={currentExercise.card} onPlay={interruptAutoAdvance} />
+								{/if}
+							</div>
+
+							<button
+								bind:this={continueBtnEl}
+								type="button"
+								onclick={() => advance(currentExercise.id)}
+								class="relative w-full overflow-hidden rounded-2xl py-3.5 text-base font-extrabold text-on-accent transition cursor-pointer {grade === 'correct'
+									? 'bg-accent-lime'
+									: grade === 'almost'
+										? 'bg-accent-orange'
+										: 'bg-accent-magenta'}"
+							>
+								{#if countdown !== null}
+									<span
+										class="pointer-events-none absolute inset-y-0 left-0 bg-[var(--countdown-overlay)] transition-[width] duration-75"
+										style="width: {countdownPct}%"
+										aria-hidden="true"
+									></span>
+								{/if}
+								<span class="relative z-10">{t(lang, 'continueBtn')}</span>
+							</button>
+						</div>
+					{/if}
+				</div>
+			{/if}
 		</main>
 
 		{#if currentExercise.card.conjugation}
