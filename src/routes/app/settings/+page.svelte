@@ -8,7 +8,9 @@
 	import { formatMinutesLabel, t } from '$lib/i18n/strings';
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
-	import { Check, Mars, Venus } from 'lucide-svelte';
+	import { Check } from 'lucide-svelte';
+	import ManIcon from '$lib/icons/ManIcon.svelte';
+	import WomanIcon from '$lib/icons/WomanIcon.svelte';
 
 	let lang = $derived(settings.appLang);
 	let signingOut = $state(false);
@@ -201,7 +203,7 @@
 	<section class="space-y-2" aria-labelledby="sec-voice">
 		{@render sectionHeading('sec-voice', 'voiceSection')}
 		<div class="card-surface grid grid-cols-2 gap-2 rounded-3xl p-2" role="group" aria-labelledby="sec-voice">
-			{#each [{ slot: 1 as const, icon: Venus, key: 'voiceFemale' as const }, { slot: 2 as const, icon: Mars, key: 'voiceMale' as const }] as v}
+			{#each [{ slot: 1 as const, icon: WomanIcon, key: 'voiceFemale' as const }, { slot: 2 as const, icon: ManIcon, key: 'voiceMale' as const }] as v}
 				{@const selected = settings.voiceSlot === v.slot}
 				{@const VoiceIcon = v.icon}
 				<button
@@ -213,10 +215,9 @@
 						: 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'}"
 				>
 					{@render check(selected)}<VoiceIcon
-							size={16}
-							strokeWidth={2.5}
+							size={18}
+							strokeWidth={2.25}
 							class="mr-1 inline-block align-[-3px]"
-							aria-hidden="true"
 						/>
 					{t(lang, v.key)}
 				</button>

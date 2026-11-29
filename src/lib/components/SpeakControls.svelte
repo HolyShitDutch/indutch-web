@@ -3,8 +3,10 @@
 	import type { Card } from '$lib/domain/types';
 	import { t } from '$lib/i18n/strings';
 	import { settings } from '$lib/stores/settings.svelte';
-	import { Check, Mars, Turtle, Venus, Volume2 } from 'lucide-svelte';
-	import type { LucideIcon } from '$lib/icons/categoryIcon';
+	import { Check, Turtle, Volume2 } from 'lucide-svelte';
+	import ManIcon from '$lib/icons/ManIcon.svelte';
+	import WomanIcon from '$lib/icons/WomanIcon.svelte';
+	import type { Component } from 'svelte';
 
 	let {
 		card,
@@ -20,11 +22,11 @@
 
 	const voices: {
 		slot: VoiceSlot;
-		icon: LucideIcon;
+		icon: Component<{ size?: number; strokeWidth?: number }>;
 		labelKey: 'playFemaleVoice' | 'playMaleVoice';
 	}[] = [
-		{ slot: 1, icon: Venus, labelKey: 'playFemaleVoice' },
-		{ slot: 2, icon: Mars, labelKey: 'playMaleVoice' }
+		{ slot: 1, icon: WomanIcon, labelKey: 'playFemaleVoice' },
+		{ slot: 2, icon: ManIcon, labelKey: 'playMaleVoice' }
 	];
 
 	let iconSize = $derived(size === 'lg' ? 28 : 18);
@@ -54,7 +56,7 @@
 				? 'bg-accent-orange/15 text-accent-orange-text ring-2 ring-accent-orange'
 				: 'bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)]'}"
 		>
-			<VoiceIcon size={iconSize} strokeWidth={2.25} aria-hidden="true" />
+			<VoiceIcon size={iconSize} strokeWidth={2.25} />
 			<Volume2 size={size === 'lg' ? 22 : 16} strokeWidth={2.25} aria-hidden="true" />
 			{#if selected}
 				<span
