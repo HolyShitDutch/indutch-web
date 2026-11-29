@@ -9,6 +9,7 @@
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { Check } from 'lucide-svelte';
+	import PasskeyManager from '$lib/components/PasskeyManager.svelte';
 	import ManIcon from '$lib/icons/ManIcon.svelte';
 	import WomanIcon from '$lib/icons/WomanIcon.svelte';
 
@@ -224,6 +225,9 @@
 			{/each}
 		</div>
 	</section>
+
+	<!-- Passkeys -->
+	<PasskeyManager />
 
 	<!-- Account -->
 	<section class="space-y-2" aria-labelledby="sec-account">

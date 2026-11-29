@@ -188,7 +188,35 @@ const en = {
 	passkeyUnsupported: 'Passkeys are not supported in this browser.',
 	signInFailed: 'Could not sign in. Try again.',
 	signUpFailed: 'Could not create account. Try again.',
-	devSignInFailed: 'Dev sign-in failed.'
+	devSignInFailed: 'Dev sign-in failed.',
+	// Passkey management
+	passkeysSection: 'Passkeys',
+	passkeysLoading: 'Loading passkeys…',
+	passkeysLoadError: 'Could not load your passkeys.',
+	passkeysEmpty: 'No passkeys registered yet.',
+	passkeyDefaultName: 'Passkey',
+	passkeySynced: 'Synced',
+	passkeyAddedOn: 'Added {date}',
+	passkeyLastUsed: 'Last used {date}',
+	passkeyLabelInput: 'Passkey label (optional)',
+	passkeyLabelPlaceholder: 'e.g. MacBook Pro, Pixel, YubiKey',
+	addPasskey: 'Add passkey',
+	passkeyAdded: 'Passkey added.',
+	passkeyAddFailed: 'Could not add passkey. Try again.',
+	passkeyAlreadyRegistered: 'This passkey is already registered on your account.',
+	renamePasskey: 'Rename',
+	renamePasskeyLabel: 'New label for {name}',
+	save: 'Save',
+	cancel: 'Cancel',
+	passkeyRenamed: 'Passkey renamed.',
+	passkeyRenameFailed: 'Could not rename passkey.',
+	removePasskey: 'Remove',
+	confirmRemovePasskey: 'Remove {name}?',
+	confirmRemove: 'Confirm remove',
+	passkeyRemoved: 'Passkey removed.',
+	passkeyRemoveFailed: 'Could not remove passkey.',
+	passkeyLastHint:
+		'Add another passkey before removing this one so you cannot lock yourself out.'
 } as const;
 
 export type StringKey = keyof typeof en;
@@ -377,7 +405,34 @@ const zhHant: Record<StringKey, string> = {
 	passkeyUnsupported: '此瀏覽器不支援通行密鑰。',
 	signInFailed: '無法登入，請再試一次。',
 	signUpFailed: '無法建立帳號，請再試一次。',
-	devSignInFailed: '開發者登入失敗。'
+	devSignInFailed: '開發者登入失敗。',
+	// Passkey management
+	passkeysSection: '通行密鑰',
+	passkeysLoading: '正在載入通行密鑰…',
+	passkeysLoadError: '無法載入通行密鑰。',
+	passkeysEmpty: '尚未註冊任何通行密鑰。',
+	passkeyDefaultName: '通行密鑰',
+	passkeySynced: '已同步',
+	passkeyAddedOn: '加入於 {date}',
+	passkeyLastUsed: '上次使用 {date}',
+	passkeyLabelInput: '通行密鑰名稱（選填）',
+	passkeyLabelPlaceholder: '例如 MacBook Pro、Pixel、YubiKey',
+	addPasskey: '新增通行密鑰',
+	passkeyAdded: '已新增通行密鑰。',
+	passkeyAddFailed: '無法新增通行密鑰，請再試一次。',
+	passkeyAlreadyRegistered: '此通行密鑰已註冊在你的帳號中。',
+	renamePasskey: '重新命名',
+	renamePasskeyLabel: '{name} 的新名稱',
+	save: '儲存',
+	cancel: '取消',
+	passkeyRenamed: '已重新命名通行密鑰。',
+	passkeyRenameFailed: '無法重新命名通行密鑰。',
+	removePasskey: '移除',
+	confirmRemovePasskey: '確定要移除「{name}」嗎？',
+	confirmRemove: '確認移除',
+	passkeyRemoved: '已移除通行密鑰。',
+	passkeyRemoveFailed: '無法移除通行密鑰。',
+	passkeyLastHint: '移除前請先新增另一組通行密鑰，以免無法登入帳號。'
 };
 
 const tables: Record<Language, Record<StringKey, string>> = {

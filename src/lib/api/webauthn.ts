@@ -2,6 +2,8 @@
 // Ported from agents/api-docs/assets/src/lib/webauthn.ts, calling ?session=cookie
 // on both register/finish and login/finish.
 
+import type { PasskeyInfo } from './client';
+
 export function base64UrlToBuffer(data: string): ArrayBuffer {
 	const base64 = data.replace(/-/g, '+').replace(/_/g, '/');
 	const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
@@ -150,4 +152,45 @@ export async function loginPasskeyToCookie(onStep: (step: PasskeyStep) => void):
 		`/api/auth/login/finish?sessionId=${encodeURIComponent(begin.sessionId)}&session=cookie`,
 		serializeAssertion(credential)
 	);
+}
+
+export async function addPasskey(
+	name: string,
+	onStep: (step: PasskeyStep) => void
+): Promise<PasskeyInfo> {
+	const begin = (await postJSON('/api/me/passkeys/begin')) as {
+		sessionId: string;
+		options: {
+			publicKey: Omit<
+				PublicKeyCredentialCreationOptions,
+				'challenge' | 'user' | 'excludeCredentials'
+			> & {
+				challenge: string;
+				user: { id: string; name: string; displayName: string };
+				excludeCredentials?: Descriptor[];
+			};
+		};
+	};
+	const publicKey = begin.options.publicKey;
+	onStep('prompt');
+	const credential = (await navigator.credentials.create({
+		publicKey: {
+			...publicKey,
+			challenge: base64UrlToBuffer(publicKey.challenge),
+			user: { ...publicKey.user, id: base64UrlToBuffer(publicKey.user.id) },
+			excludeCredentials: publicKey.excludeCredentials?.map((c) => ({
+				...c,
+				id: base64UrlToBuffer(c.id)
+			}))
+		}
+	})) as PublicKeyCredential | null;
+	if (!credential) throw new DOMException('No passkey was created', 'NotAllowedError');
+	onStep('verify');
+	const params = new URLSearchParams({ sessionId: begin.sessionId });
+	const trimmed = name.trim();
+	if (trimmed) params.set('name', trimmed);
+	return (await postJSON(
+		`/api/me/passkeys/finish?${params.toString()}`,
+		serializeRegistration(credential)
+	)) as PasskeyInfo;
 }

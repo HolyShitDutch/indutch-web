@@ -79,6 +79,15 @@ export interface StudyTimeResponse {
 	days: StudyDay[];
 }
 
+export interface PasskeyInfo {
+	id: string;
+	name: string;
+	createdAt: string;
+	lastUsedAt?: string;
+	backedUp: boolean;
+	transports: string[];
+}
+
 export const api = {
 	getMe(): Promise<MeResponse> {
 		return request<MeResponse>('/api/me');
@@ -156,5 +165,25 @@ export const api = {
 	devSessionCookie(username: string): Promise<{ username: string }> {
 		const q = new URLSearchParams({ username, session: 'cookie' }).toString();
 		return request<{ username: string }>(`/api/dev/session?${q}`, { method: 'POST' }, true);
+	},
+
+	async listPasskeys(): Promise<PasskeyInfo[]> {
+		const res = await request<{ passkeys: PasskeyInfo[] }>('/api/me/passkeys');
+		return res.passkeys ?? [];
+	},
+
+	renamePasskey(id: string, name: string): Promise<PasskeyInfo> {
+		return request<PasskeyInfo>(
+			`/api/me/passkeys/${encodeURIComponent(id)}`,
+			{
+				method: 'PATCH',
+				body: JSON.stringify({ name })
+			},
+			true
+		);
+	},
+
+	deletePasskey(id: string): Promise<void> {
+		return request<void>(`/api/me/passkeys/${encodeURIComponent(id)}`, { method: 'DELETE' }, true);
 	}
 };
