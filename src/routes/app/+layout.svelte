@@ -5,6 +5,8 @@
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { onMount } from 'svelte';
+	import { Settings, WifiOff } from 'lucide-svelte';
+	import type { LucideIcon } from '$lib/icons/categoryIcon';
 
 	let { children } = $props();
 	let lang = $derived(settings.appLang);
@@ -14,11 +16,11 @@
 			page.url.pathname.startsWith('/app/flashcards')
 	);
 
-	const navItems: { href: string; labelKey: StringKey; icon?: string; exact?: boolean }[] = [
+	const navItems: { href: string; labelKey: StringKey; icon?: LucideIcon; exact?: boolean }[] = [
 		{ href: '/app', labelKey: 'navHome', exact: true },
 		{ href: '/app/decks', labelKey: 'navDecks' },
 		{ href: '/app/stats', labelKey: 'navStats' },
-		{ href: '/app/settings', labelKey: 'navSettings', icon: '⚙️' }
+		{ href: '/app/settings', labelKey: 'navSettings', icon: Settings }
 	];
 
 	function isActive(href: string, exact = false): boolean {
@@ -64,7 +66,12 @@
 			tabindex="-1"
 			class="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center"
 		>
-			<div class="text-4xl" aria-hidden="true">📡</div>
+			<div
+				class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent-magenta/15 text-accent-magenta-text"
+				aria-hidden="true"
+			>
+				<WifiOff size={32} strokeWidth={2.25} aria-hidden="true" />
+			</div>
 			<div role="alert" class="space-y-4">
 				<h1 class="text-xl font-bold">{t(lang, 'couldNotLoadDecks')}</h1>
 				<p class="max-w-sm text-sm text-[var(--text-secondary)]">{app.error}</p>
@@ -95,6 +102,7 @@
 					<nav aria-label={t(lang, 'mainNav')} class="flex items-center gap-1 sm:gap-2">
 						{#each navItems as item}
 							{@const active = isActive(item.href, item.exact)}
+							{@const NavIcon = item.icon}
 							<a
 								href={item.href}
 								aria-current={active ? 'page' : undefined}
@@ -104,8 +112,8 @@
 									? 'bg-accent-orange/15 text-accent-orange-text underline decoration-2 underline-offset-4'
 									: 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'}"
 							>
-								{#if item.icon}
-									<span aria-hidden="true">{item.icon}</span>
+								{#if NavIcon}
+									<NavIcon size={20} strokeWidth={2.25} aria-hidden="true" />
 								{:else}
 									{t(lang, item.labelKey)}
 								{/if}

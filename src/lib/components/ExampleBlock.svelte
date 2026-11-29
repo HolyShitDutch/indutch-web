@@ -4,6 +4,7 @@
 	import { resolveText, type Card } from '$lib/domain/types';
 	import { t } from '$lib/i18n/strings';
 	import { settings } from '$lib/stores/settings.svelte';
+	import { Turtle, Volume2 } from 'lucide-svelte';
 
 	let {
 		card,
@@ -50,7 +51,7 @@
 					<span
 						class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent-orange/15 text-xs text-accent-orange-text group-hover:bg-accent-orange/20"
 					>
-						<span aria-hidden="true">🔊</span>
+						<Volume2 size={14} strokeWidth={2.5} aria-hidden="true" />
 						<span class="sr-only">{t(lang, 'listen')}</span>
 					</span>
 				</button>
@@ -59,9 +60,9 @@
 					onclick={() => play(true)}
 					class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-sm transition hover:bg-accent-cyan/20 cursor-pointer"
 					aria-label={t(lang, 'playSlowly')}
-					title="0.6×"
+					title={`${t(lang, 'playSlowly')} (0.6×)`}
 				>
-					<span aria-hidden="true">🐢</span>
+					<Turtle size={16} strokeWidth={2.25} aria-hidden="true" />
 				</button>
 			{:else}
 				<p class="text-base leading-snug" lang="nl">

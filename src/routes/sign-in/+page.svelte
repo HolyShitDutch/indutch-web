@@ -4,6 +4,7 @@
 	import { loginPasskeyToCookie, webauthnSupported, type PasskeyStep } from '$lib/api/webauthn';
 	import { t } from '$lib/i18n/strings';
 	import { settings } from '$lib/stores/settings.svelte';
+	import { KeyRound } from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let working = $state(false);
@@ -77,10 +78,10 @@
 	<div class="card-surface w-full max-w-md rounded-3xl p-7 sm:p-8">
 		<div class="text-center">
 			<div
-				class="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-orange/15 text-3xl"
+				class="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-orange/15 text-accent-orange-text"
 				aria-hidden="true"
 			>
-				🔑
+				<KeyRound size={28} strokeWidth={2.25} aria-hidden="true" />
 			</div>
 			<h1 class="text-2xl font-black">{t(lang, 'signIn')}</h1>
 			<p class="mt-2 text-sm text-[var(--text-secondary)]">

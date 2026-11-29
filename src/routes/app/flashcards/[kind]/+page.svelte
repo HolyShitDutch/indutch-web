@@ -10,6 +10,16 @@
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { onDestroy, onMount, tick } from 'svelte';
+	import {
+		ArrowLeftRight,
+		Check,
+		ChevronLeft,
+		ChevronRight,
+		ClipboardList,
+		RotateCcw,
+		Shuffle,
+		Trophy
+	} from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let meaningLang = $derived(settings.meaningLang);
@@ -186,9 +196,9 @@
 		<div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
 			<a
 				href="/app"
-				class="rounded-xl px-2.5 py-1.5 text-sm font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+				class="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
 			>
-				<span aria-hidden="true">‹</span>
+				<ChevronLeft size={16} strokeWidth={2.5} aria-hidden="true" />
 				{t(lang, 'backHome')}
 			</a>
 
@@ -204,7 +214,7 @@
 					aria-label={t(lang, 'shuffle')}
 					title={t(lang, 'shuffle')}
 				>
-					<span aria-hidden="true">🔀</span>
+					<Shuffle size={16} strokeWidth={2.5} aria-hidden="true" />
 				</button>
 				<button
 					type="button"
@@ -216,7 +226,7 @@
 					aria-label={t(lang, 'swapSides')}
 					title={t(lang, 'swapSides')}
 				>
-					<span aria-hidden="true">⇄</span>
+					<ArrowLeftRight size={16} strokeWidth={2.5} aria-hidden="true" />
 				</button>
 			</div>
 		</div>
@@ -234,8 +244,8 @@
 		</main>
 	{:else if finished}
 		<main id="main" tabindex="-1" class="flex flex-1 flex-col items-center justify-center px-5 text-center outline-none">
-			<div class="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-accent-lime/20 text-5xl" aria-hidden="true">
-				🏆
+			<div class="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-accent-lime/20 text-accent-lime-text" aria-hidden="true">
+				<Trophy size={48} strokeWidth={2} aria-hidden="true" />
 			</div>
 			<h2 bind:this={doneHeadingEl} tabindex="-1" class="text-3xl font-black outline-none">{t(lang, 'allDone')}</h2>
 			<p class="mt-2 text-lg text-[var(--text-secondary)]">
@@ -306,9 +316,9 @@
 								<button
 									type="button"
 									onclick={() => (showConjugation = true)}
-									class="rounded-xl border border-[var(--border-strong)] px-3.5 py-1.5 text-xs font-bold text-[var(--text-secondary)] cursor-pointer"
+									class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] px-3.5 py-1.5 text-xs font-bold text-[var(--text-secondary)] cursor-pointer"
 								>
-									<span aria-hidden="true">📋</span>
+									<ClipboardList size={14} strokeWidth={2.5} aria-hidden="true" />
 									{t(lang, 'conjugation')}
 								</button>
 							{/if}
@@ -333,17 +343,17 @@
 							bind:this={firstGradeBtnEl}
 							type="button"
 							onclick={() => gradeMistake(false)}
-							class="rounded-2xl bg-accent-magenta py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"
+							class="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent-magenta py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"
 						>
-							<span aria-hidden="true">↺</span>
+							<RotateCcw size={18} strokeWidth={2.5} aria-hidden="true" />
 							{t(lang, 'stillLearning')}
 						</button>
 						<button
 							type="button"
 							onclick={() => gradeMistake(true)}
-							class="rounded-2xl bg-accent-lime py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"
+							class="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent-lime py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"
 						>
-							<span aria-hidden="true">✓</span>
+							<Check size={18} strokeWidth={3} aria-hidden="true" />
 							{t(lang, 'gotIt')}
 						</button>
 					</div>
@@ -356,7 +366,7 @@
 							class="flex h-12 w-16 items-center justify-center rounded-2xl bg-[var(--bg-subtle)] text-lg font-bold disabled:opacity-35 cursor-pointer"
 							aria-label={t(lang, 'previousCard')}
 						>
-							<span aria-hidden="true">‹</span>
+							<ChevronLeft size={22} strokeWidth={2.5} aria-hidden="true" />
 						</button>
 						<button
 							bind:this={flipBtnEl}
@@ -374,7 +384,7 @@
 							class="flex h-12 w-16 items-center justify-center rounded-2xl bg-[var(--bg-subtle)] text-lg font-bold disabled:opacity-35 cursor-pointer"
 							aria-label={t(lang, 'nextCard')}
 						>
-							<span aria-hidden="true">›</span>
+							<ChevronRight size={22} strokeWidth={2.5} aria-hidden="true" />
 						</button>
 					</div>
 				{/if}

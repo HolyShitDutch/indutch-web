@@ -4,6 +4,18 @@
 	import type { Language } from '$lib/domain/types';
 	import { t } from '$lib/i18n/strings';
 	import { tick } from 'svelte';
+	import {
+		ArrowRight,
+		Check,
+		Flame,
+		Lightbulb,
+		PartyPopper,
+		Sparkles,
+		TriangleAlert,
+		Turtle,
+		Volume2,
+		X
+	} from 'lucide-svelte';
 
 	let { lang }: { lang: Language } = $props();
 
@@ -141,27 +153,28 @@
 				<button
 					type="button"
 					onclick={() => speakDemo('het ravefeest', false)}
-					class="rounded-2xl bg-accent-orange px-5 py-2.5 text-sm font-bold text-on-accent shadow-lg transition hover:brightness-110 active:scale-95 cursor-pointer"
+					class="inline-flex items-center gap-1.5 rounded-2xl bg-accent-orange px-5 py-2.5 text-sm font-bold text-on-accent shadow-lg transition hover:brightness-110 active:scale-95 cursor-pointer"
 				>
-					<span aria-hidden="true">🔊</span>
+					<Volume2 size={18} strokeWidth={2.25} aria-hidden="true" />
 					{lang === 'zh-Hant' ? '正常語速' : 'Listen'}
 				</button>
 				<button
 					type="button"
 					onclick={() => speakDemo('het ravefeest', true)}
 					aria-label={`${t(lang, 'playSlowly')} 0.6×`}
-					class="rounded-2xl bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-semibold transition hover:bg-accent-cyan/20 active:scale-95 cursor-pointer"
+					class="inline-flex items-center gap-1.5 rounded-2xl bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-semibold transition hover:bg-accent-cyan/20 active:scale-95 cursor-pointer"
 				>
-					<span aria-hidden="true">🐢</span> 0.6×
+					<Turtle size={18} strokeWidth={2.25} aria-hidden="true" /> 0.6×
 				</button>
 			</div>
 			<div class="pt-2">
 				<button
 					type="button"
 					onclick={() => goStep(1)}
-					class="text-sm font-bold text-accent-orange-text underline-offset-2 hover:underline cursor-pointer"
+					class="inline-flex items-center gap-1 text-sm font-bold text-accent-orange-text underline-offset-2 hover:underline cursor-pointer"
 				>
-					{lang === 'zh-Hant' ? '下一張示範卡' : 'Next demo card'} <span aria-hidden="true">→</span>
+					{lang === 'zh-Hant' ? '下一張示範卡' : 'Next demo card'}
+					<ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" />
 				</button>
 			</div>
 		</div>
@@ -197,12 +210,12 @@
 						{#if isRight}
 							<span
 								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-lime text-xs font-black text-on-accent"
-								aria-hidden="true">✓</span
+								aria-hidden="true"><Check size={14} strokeWidth={3} aria-hidden="true" /></span
 							>
 						{:else if isWrong}
 							<span
 								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-magenta text-xs font-black text-on-accent"
-								aria-hidden="true">✕</span
+								aria-hidden="true"><X size={14} strokeWidth={3} aria-hidden="true" /></span
 							>
 						{/if}
 						<span class="flex-1 {isWrong ? 'line-through decoration-2' : ''}">{opt}</span>
@@ -218,7 +231,11 @@
 			{#if mcPicked !== null}
 				<div class="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-subtle)] px-4 py-3">
 					<span class="text-sm font-bold">
-						<span aria-hidden="true">{mcPicked === mcAnswer ? '🎉' : '💡'}</span>
+						{#if mcPicked === mcAnswer}
+							<PartyPopper size={16} class="mr-1 inline-block align-[-3px] text-accent-lime-text" aria-hidden="true" />
+						{:else}
+							<Lightbulb size={16} class="mr-1 inline-block align-[-3px] text-accent-orange-text" aria-hidden="true" />
+						{/if}
 						{#if mcPicked === mcAnswer}
 							{lang === 'zh-Hant' ? '答對了！' : 'Spot on!'}
 							<span lang="nl">het broodje kaas</span>
@@ -231,9 +248,10 @@
 						type="button"
 						data-demo-next
 						onclick={() => goStep(2)}
-						class="shrink-0 rounded-xl bg-accent-orange px-4 py-1.5 text-sm font-bold text-on-accent cursor-pointer"
+						class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-accent-orange px-4 py-1.5 text-sm font-bold text-on-accent cursor-pointer"
 					>
-						{lang === 'zh-Hant' ? '下一題' : 'Next'} <span aria-hidden="true">→</span>
+						{lang === 'zh-Hant' ? '下一題' : 'Next'}
+						<ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" />
 					</button>
 				</div>
 			{/if}
@@ -297,7 +315,18 @@
 							: 'border-dashed border-accent-magenta bg-accent-magenta/10'}"
 				>
 					<span class="text-sm font-bold">
-						<span aria-hidden="true">{tileGrade === 'correct' ? '✓ 🔥' : tileGrade === 'almost' ? '⚠ ✨' : '✕ 💡'}</span>
+						<span class="mr-1 inline-flex items-center gap-0.5 align-[-3px]" aria-hidden="true">
+							{#if tileGrade === 'correct'}
+								<Check size={16} strokeWidth={3} class="text-accent-lime-text" aria-hidden="true" />
+								<Flame size={16} class="text-accent-orange-text" aria-hidden="true" />
+							{:else if tileGrade === 'almost'}
+								<TriangleAlert size={16} class="text-accent-orange-text" aria-hidden="true" />
+								<Sparkles size={16} class="text-accent-magenta-text" aria-hidden="true" />
+							{:else}
+								<X size={16} strokeWidth={3} class="text-accent-magenta-text" aria-hidden="true" />
+								<Lightbulb size={16} class="text-accent-orange-text" aria-hidden="true" />
+							{/if}
+						</span>
 						{#if tileGrade === 'correct'}
 							<span lang="nl">Goed gedaan!</span>
 						{:else if tileGrade === 'almost'}

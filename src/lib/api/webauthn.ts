@@ -137,7 +137,8 @@ export async function loginPasskeyToCookie(onStep: (step: PasskeyStep) => void):
 		publicKey: {
 			...publicKey,
 			challenge: base64UrlToBuffer(publicKey.challenge),
-			allowCredentials: publicKey.allowCredentials?.map((c) => ({
+			userVerification: publicKey.userVerification ?? 'preferred',
+			allowCredentials: (publicKey.allowCredentials ?? []).map((c) => ({
 				...c,
 				id: base64UrlToBuffer(c.id)
 			}))

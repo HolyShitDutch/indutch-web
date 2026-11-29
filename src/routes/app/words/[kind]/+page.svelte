@@ -8,6 +8,7 @@
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { tick } from 'svelte';
+	import { Check, ChevronDown, ChevronLeft, CircleCheck, GalleryVerticalEnd, Star } from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let meaningLang = $derived(settings.meaningLang);
@@ -77,9 +78,9 @@
 		</h1>
 		<a
 			href="/app"
-			class="rounded-xl bg-[var(--bg-subtle)] px-3.5 py-1.5 text-sm font-bold text-[var(--text-secondary)]"
+			class="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-subtle)] px-3.5 py-1.5 text-sm font-bold text-[var(--text-secondary)]"
 		>
-			<span aria-hidden="true">‹</span>
+			<ChevronLeft size={16} strokeWidth={2.5} aria-hidden="true" />
 			{t(lang, 'backHome')}
 		</a>
 	</div>
@@ -87,8 +88,8 @@
 	{#if kind === 'mistakes'}
 		{#if mistakeCards.length === 0 && fixedCards.length === 0}
 			<div class="card-surface flex flex-col items-center rounded-3xl p-10 text-center">
-				<div class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-accent-lime/20 text-4xl" aria-hidden="true">
-					✅
+				<div class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-accent-lime/20 text-accent-lime-text" aria-hidden="true">
+					<CircleCheck size={40} strokeWidth={2} aria-hidden="true" />
 				</div>
 				<h2 class="text-xl font-black">{t(lang, 'nothingHereYet')}</h2>
 				<p class="mt-2 text-sm text-[var(--text-secondary)]">{t(lang, 'mistakesEmptyBody')}</p>
@@ -129,9 +130,9 @@
 									<button
 										type="button"
 										onclick={() => markGotIt(card)}
-										class="shrink-0 rounded-xl bg-accent-lime/15 px-3 py-1.5 text-xs font-extrabold text-accent-lime-text ring-1 ring-accent-lime transition hover:bg-accent-lime/20 cursor-pointer"
+										class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-accent-lime/15 px-3 py-1.5 text-xs font-extrabold text-accent-lime-text ring-1 ring-accent-lime transition hover:bg-accent-lime/20 cursor-pointer"
 									>
-										<span aria-hidden="true">✓</span>
+										<Check size={14} strokeWidth={3} aria-hidden="true" />
 										{t(lang, 'gotIt')}
 									</button>
 								</div>
@@ -170,7 +171,12 @@
 											{resolveText(card.translation, meaningLang)}
 										</p>
 									</div>
-									<span class="text-xs text-[var(--text-muted)]" aria-hidden="true">{open ? '▲' : '▼'}</span>
+									<ChevronDown
+										size={18}
+										strokeWidth={2.5}
+										class="shrink-0 text-[var(--text-muted)] transition-transform motion-reduce:transition-none {open ? 'rotate-180' : ''}"
+										aria-hidden="true"
+									/>
 								</button>
 								{#if open}
 									<div id={`details-${card.id}`} class="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 px-4 py-4">
@@ -187,8 +193,8 @@
 		{/if}
 	{:else if favoriteCards.length === 0}
 		<div class="card-surface flex flex-col items-center rounded-3xl p-10 text-center">
-			<div class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-accent-magenta/15 text-4xl" aria-hidden="true">
-				⭐
+			<div class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-accent-magenta/15 text-accent-magenta-text" aria-hidden="true">
+				<Star size={40} strokeWidth={2} aria-hidden="true" />
 			</div>
 			<h2 class="text-xl font-black">{t(lang, 'nothingHereYet')}</h2>
 			<p class="mt-2 text-sm text-[var(--text-secondary)]">{t(lang, 'favoritesEmptyBody')}</p>
@@ -247,9 +253,9 @@
 		<div class="mx-auto max-w-2xl">
 			<a
 				href={`/app/flashcards/${kind}`}
-				class="glow-orange block w-full rounded-2xl bg-gradient-to-r from-accent-orange to-accent-magenta py-3.5 text-center text-base font-extrabold text-on-accent transition hover:brightness-110"
+				class="glow-orange flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-accent-orange to-accent-magenta py-3.5 text-center text-base font-extrabold text-on-accent transition hover:brightness-110"
 			>
-				<span aria-hidden="true">🃏</span>
+				<GalleryVerticalEnd size={20} strokeWidth={2.25} aria-hidden="true" />
 				{t(lang, 'practiceFlashcards')} ({practiceCount})
 			</a>
 		</div>

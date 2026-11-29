@@ -9,6 +9,8 @@
 	import { t } from '$lib/i18n/strings';
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
+	import { categoryIcon } from '$lib/icons/categoryIcon';
+	import { ChevronRight, Rocket, Star } from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let nowMs = $derived(Date.now());
@@ -31,6 +33,7 @@
 	let decksByCategory = $derived(
 		app.categories.map((cat) => ({
 			category: cat,
+			icon: categoryIcon(cat.symbol),
 			decks: app.decks.filter((d) => d.categoryId === cat.id)
 		}))
 	);
@@ -50,12 +53,12 @@
 			class="card-surface flex items-center justify-between rounded-2xl px-5 py-4 transition hover:border-accent-cyan active:scale-[0.99]"
 		>
 			<div class="flex items-center gap-3">
-				<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/15 text-lg" aria-hidden="true">
-					🚀
+				<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/15 text-accent-cyan-text" aria-hidden="true">
+					<Rocket size={20} strokeWidth={2.25} aria-hidden="true" />
 				</span>
 				<span class="font-bold">{t(lang, 'studyEverything')}</span>
 			</div>
-			<span class="text-[var(--text-muted)]" aria-hidden="true">›</span>
+			<ChevronRight size={20} class="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
 		</a>
 		<p class="px-2 text-xs text-[var(--text-muted)]">{t(lang, 'studyEverythingFooter')}</p>
 	</div>
@@ -67,8 +70,8 @@
 			class="card-surface flex items-center justify-between rounded-2xl px-5 py-4 transition hover:border-accent-magenta active:scale-[0.99]"
 		>
 			<div class="flex items-center gap-3">
-				<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-magenta/15 text-lg" aria-hidden="true">
-					⭐
+				<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-magenta/15 text-accent-magenta-text" aria-hidden="true">
+					<Star size={20} strokeWidth={2.25} aria-hidden="true" />
 				</span>
 				<span class="font-bold">{t(lang, 'favorites')}</span>
 			</div>
@@ -77,7 +80,7 @@
 					<span class="sr-only">·</span>
 					{app.favoriteIds.size}
 				</span>
-				<span class="text-[var(--text-muted)]" aria-hidden="true">›</span>
+				<ChevronRight size={20} class="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
 			</div>
 		</a>
 	{/if}
@@ -85,8 +88,10 @@
 	<!-- Category Sections -->
 	{#each decksByCategory as group}
 		{#if group.decks.length > 0}
+			{@const CategoryIcon = group.icon}
 			<section class="space-y-2.5">
-				<h2 class="px-1 text-sm font-extrabold tracking-wide text-accent-orange-text uppercase">
+				<h2 class="flex items-center gap-2 px-1 text-sm font-extrabold tracking-wide text-accent-orange-text uppercase">
+					<CategoryIcon size={16} strokeWidth={2.5} aria-hidden="true" />
 					{resolveText(group.category.name, lang)}
 				</h2>
 				<div class="space-y-2">
@@ -133,7 +138,7 @@
 										{t(lang, 'newCount', { n: newCnt })}
 									</span>
 								{/if}
-								<span class="text-[var(--text-muted)]" aria-hidden="true">›</span>
+								<ChevronRight size={20} class="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
 							</div>
 						</a>
 					{/each}

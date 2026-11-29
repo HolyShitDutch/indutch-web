@@ -12,6 +12,7 @@
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { tick } from 'svelte';
+	import { Check, ChevronLeft, ChevronRight, Circle, Flame, Trophy } from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let stats = $derived(app.stats);
@@ -202,7 +203,12 @@
 						? 'bg-accent-orange text-on-accent'
 						: 'text-[var(--text-secondary)]'}"
 				>
-					{#if selected}<span aria-hidden="true">✓ </span>{/if}{t(lang, opt.key)}
+					{#if selected}<Check
+							size={14}
+							strokeWidth={3}
+							class="mr-1 inline-block align-[-2px]"
+							aria-hidden="true"
+						/>{/if}{t(lang, opt.key)}
 				</button>
 			{/each}
 		</div>
@@ -216,7 +222,7 @@
 			class="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] font-bold hover:border-accent-orange cursor-pointer"
 			aria-label={t(lang, 'previousPeriod')}
 		>
-			<span aria-hidden="true">‹</span>
+			<ChevronLeft size={18} strokeWidth={2.5} aria-hidden="true" />
 		</button>
 		<h2 class="text-base font-extrabold" aria-live="polite">{periodLabel}</h2>
 		<button
@@ -226,7 +232,7 @@
 			class="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] font-bold hover:border-accent-orange disabled:opacity-30 cursor-pointer"
 			aria-label={t(lang, 'nextPeriod')}
 		>
-			<span aria-hidden="true">›</span>
+			<ChevronRight size={18} strokeWidth={2.5} aria-hidden="true" />
 		</button>
 	</div>
 
@@ -491,7 +497,9 @@
 	<section class="card-surface space-y-5 rounded-3xl p-6" aria-label={t(lang, 'daysStudied')}>
 		<dl class="grid grid-cols-2 gap-4">
 			<div class="flex items-center gap-3 rounded-2xl bg-[var(--bg-subtle)] p-4">
-				<span class="text-2xl" aria-hidden="true">🔥</span>
+				<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-magenta/15 text-accent-magenta-text" aria-hidden="true">
+					<Flame size={22} strokeWidth={2.25} aria-hidden="true" />
+				</span>
 				<div>
 					<dt class="text-xs text-[var(--text-secondary)]">{t(lang, 'currentStreak')}</dt>
 					<dd class="tabular-nums text-xl font-black">
@@ -500,7 +508,9 @@
 				</div>
 			</div>
 			<div class="flex items-center gap-3 rounded-2xl bg-[var(--bg-subtle)] p-4">
-				<span class="text-2xl" aria-hidden="true">🏆</span>
+				<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-orange/15 text-accent-orange-text" aria-hidden="true">
+					<Trophy size={22} strokeWidth={2.25} aria-hidden="true" />
+				</span>
 				<div>
 					<dt class="text-xs text-[var(--text-secondary)]">{t(lang, 'longestStreak')}</dt>
 					<dd class="tabular-nums text-xl font-black">
@@ -549,7 +559,7 @@
 								>
 									<span aria-hidden="true">{Number(cell.slice(-2))}</span>
 									{#if studied}
-										<span class="mt-0.5 text-[8px]" aria-hidden="true">●</span>
+										<Circle size={5} fill="currentColor" strokeWidth={0} class="mt-0.5" aria-hidden="true" />
 									{/if}
 								</button>
 							{/if}

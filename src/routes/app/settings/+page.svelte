@@ -8,6 +8,7 @@
 	import { formatMinutesLabel, t } from '$lib/i18n/strings';
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
+	import { Check, Mars, Venus } from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let signingOut = $state(false);
@@ -41,7 +42,12 @@
 {/snippet}
 
 {#snippet check(selected: boolean)}
-	{#if selected}<span aria-hidden="true">✓ </span>{/if}
+	{#if selected}<Check
+			size={14}
+			strokeWidth={3}
+			class="mr-1 inline-block align-[-2px]"
+			aria-hidden="true"
+		/>{/if}
 {/snippet}
 
 <main id="main" tabindex="-1" class="mx-auto max-w-2xl space-y-6 px-4 py-6 pb-16 outline-none sm:px-6 sm:py-8">
@@ -195,8 +201,9 @@
 	<section class="space-y-2" aria-labelledby="sec-voice">
 		{@render sectionHeading('sec-voice', 'voiceSection')}
 		<div class="card-surface grid grid-cols-2 gap-2 rounded-3xl p-2" role="group" aria-labelledby="sec-voice">
-			{#each [{ slot: 1 as const, icon: '👩', key: 'voiceFemale' as const }, { slot: 2 as const, icon: '👨', key: 'voiceMale' as const }] as v}
+			{#each [{ slot: 1 as const, icon: Venus, key: 'voiceFemale' as const }, { slot: 2 as const, icon: Mars, key: 'voiceMale' as const }] as v}
 				{@const selected = settings.voiceSlot === v.slot}
+				{@const VoiceIcon = v.icon}
 				<button
 					type="button"
 					aria-pressed={selected}
@@ -205,7 +212,12 @@
 						? 'bg-accent-orange text-on-accent'
 						: 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'}"
 				>
-					{@render check(selected)}<span aria-hidden="true">{v.icon}</span>
+					{@render check(selected)}<VoiceIcon
+							size={16}
+							strokeWidth={2.5}
+							class="mr-1 inline-block align-[-3px]"
+							aria-hidden="true"
+						/>
 					{t(lang, v.key)}
 				</button>
 			{/each}

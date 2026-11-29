@@ -12,6 +12,17 @@
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { tick } from 'svelte';
+	import { categoryIcon } from '$lib/icons/categoryIcon';
+	import {
+		ChevronRight,
+		Flame,
+		LayoutGrid,
+		Play,
+		Star,
+		Timer,
+		X,
+		Zap
+	} from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let nowMs = $derived(Date.now());
@@ -30,6 +41,8 @@
 			? app.categories.find((c) => c.id === currentHomeDeck.categoryId)
 			: undefined
 	);
+
+	let HomeCategoryIcon = $derived(categoryIcon(homeCategory?.symbol));
 
 	let homeLearnedCount = $derived(
 		currentHomeDeck ? learnedCardsInDeck(currentHomeDeck, app.progress.memories).length : 0
@@ -89,12 +102,12 @@
 		class="card-surface flex items-center justify-between rounded-2xl px-5 py-4 transition hover:border-accent-orange active:scale-[0.99]"
 	>
 		<div class="flex items-center gap-3">
-			<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-orange/15 text-lg" aria-hidden="true">
-				🗂️
+			<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-orange/15 text-accent-orange-text" aria-hidden="true">
+				<LayoutGrid size={20} strokeWidth={2.25} aria-hidden="true" />
 			</span>
 			<span class="font-bold">{t(lang, 'chooseCategory')}</span>
 		</div>
-		<span class="text-[var(--text-muted)]" aria-hidden="true">›</span>
+		<ChevronRight size={20} class="text-[var(--text-muted)]" aria-hidden="true" />
 	</a>
 
 	<!-- Main Unit Card (In progress / Up next / Every word met) -->
@@ -110,7 +123,8 @@
 				<div class="flex items-start justify-between gap-4">
 					<div class="space-y-1">
 						{#if homeCategory}
-							<p class="text-xs font-bold tracking-wider text-accent-orange-text uppercase">
+							<p class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-accent-orange-text uppercase">
+								<HomeCategoryIcon size={14} strokeWidth={2.5} aria-hidden="true" />
 								{resolveText(homeCategory.name, lang)}
 							</p>
 						{/if}
@@ -119,10 +133,10 @@
 						</h3>
 					</div>
 					<span
-						class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-orange to-accent-magenta text-lg font-bold text-on-accent shadow-lg"
+						class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-orange to-accent-magenta text-on-accent shadow-lg"
 						aria-hidden="true"
 					>
-						▶
+						<Play size={20} fill="currentColor" strokeWidth={2} class="translate-x-px" aria-hidden="true" />
 					</span>
 				</div>
 
@@ -201,7 +215,7 @@
 							title={t(lang, 'hideFromHome')}
 							aria-label={`${t(lang, 'hideFromHome')}: ${resolveText(deck.name, lang)}`}
 						>
-							<span aria-hidden="true">✕</span>
+							<X size={16} strokeWidth={2.5} aria-hidden="true" />
 						</button>
 					</div>
 				{/each}
@@ -217,9 +231,9 @@
 		<div class="grid grid-cols-3 gap-3 text-center">
 			<div class="space-y-1">
 				<div
-					class="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-magenta/15 text-xl" aria-hidden="true"
+					class="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-magenta/15 text-accent-magenta-text" aria-hidden="true"
 				>
-					🔥
+					<Flame size={20} strokeWidth={2.25} aria-hidden="true" />
 				</div>
 				<div class="tabular-nums text-2xl font-black">{stats.currentStreak}</div>
 				<div class="text-xs text-[var(--text-secondary)]">{t(lang, 'dayStreak')}</div>
@@ -227,9 +241,9 @@
 
 			<div class="space-y-1">
 				<div
-					class="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-cyan/15 text-xl" aria-hidden="true"
+					class="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-cyan/15 text-accent-cyan-text" aria-hidden="true"
 				>
-					⏱️
+					<Timer size={20} strokeWidth={2.25} aria-hidden="true" />
 				</div>
 				<div class="tabular-nums text-2xl font-black">{formatDurationHMM(stats.todaySeconds)}</div>
 				<div class="text-xs text-[var(--text-secondary)]">{t(lang, 'today')}</div>
@@ -237,9 +251,9 @@
 
 			<div class="space-y-1">
 				<div
-					class="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-orange/15 text-xl" aria-hidden="true"
+					class="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-orange/15 text-accent-orange-text" aria-hidden="true"
 				>
-					⭐
+					<Star size={20} strokeWidth={2.25} aria-hidden="true" />
 				</div>
 				<div class="tabular-nums text-2xl font-black">{app.totalXp}</div>
 				<div class="text-xs text-[var(--text-secondary)]">{t(lang, 'xp')}</div>
@@ -268,8 +282,8 @@
 			class="card-surface flex flex-col justify-between rounded-3xl p-5 transition hover:border-accent-orange active:scale-[0.98]"
 		>
 			<div class="flex items-center justify-between">
-				<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-orange/15 text-xl" aria-hidden="true">
-					⚡
+				<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-orange/15 text-accent-orange-text" aria-hidden="true">
+					<Zap size={20} strokeWidth={2.25} aria-hidden="true" />
 				</span>
 				<span class="tabular-nums text-2xl font-black">{app.mistakeIds.length}</span>
 			</div>
@@ -281,8 +295,8 @@
 			class="card-surface flex flex-col justify-between rounded-3xl p-5 transition hover:border-accent-magenta active:scale-[0.98]"
 		>
 			<div class="flex items-center justify-between">
-				<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-magenta/15 text-xl" aria-hidden="true">
-					⭐
+				<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-magenta/15 text-accent-magenta-text" aria-hidden="true">
+					<Star size={20} strokeWidth={2.25} aria-hidden="true" />
 				</span>
 				<span class="tabular-nums text-2xl font-black">{app.favoriteIds.size}</span>
 			</div>

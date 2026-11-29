@@ -41,6 +41,23 @@
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { onDestroy, onMount, tick } from 'svelte';
+	import {
+		Check,
+		ChevronLeft,
+		Circle,
+		ClipboardList,
+		Coffee,
+		Flame,
+		PartyPopper,
+		Star,
+		Target,
+		Timer,
+		TriangleAlert,
+		Turtle,
+		Volume2,
+		VolumeX,
+		X
+	} from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let meaningLang = $state(settings.meaningLang);
@@ -582,7 +599,13 @@
 							: 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'}"
 					aria-hidden="true"
 				>
-					{isRight ? '✓' : isWrong ? '✕' : idx + 1}
+					{#if isRight}
+						<Check size={16} strokeWidth={3} aria-hidden="true" />
+					{:else if isWrong}
+						<X size={16} strokeWidth={3} aria-hidden="true" />
+					{:else}
+						{idx + 1}
+					{/if}
 				</span>
 				<span class="flex-1 {isWrong ? 'line-through decoration-2' : ''}" lang={optionLang}>{opt}</span>
 				{#if isRight}
@@ -601,9 +624,9 @@
 		<div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
 			<a
 				href="/app"
-				class="rounded-xl px-2.5 py-1.5 text-sm font-bold text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+				class="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
 			>
-				<span aria-hidden="true">‹</span>
+				<ChevronLeft size={16} strokeWidth={2.5} aria-hidden="true" />
 				{t(lang, 'backHome')}
 			</a>
 
@@ -621,9 +644,13 @@
 						class="flex h-9 w-9 items-center justify-center rounded-xl transition hover:bg-[var(--bg-subtle)] cursor-pointer"
 						aria-label={starred ? t(lang, 'removeFromFavorites') : t(lang, 'addToFavorites')}
 					>
-						<span class="text-lg {starred ? 'text-star' : 'text-[var(--text-secondary)]'}" aria-hidden="true">
-							{starred ? '★' : '☆'}
-						</span>
+						<Star
+							size={20}
+							strokeWidth={2.25}
+							fill={starred ? 'currentColor' : 'none'}
+							class={starred ? 'text-star' : 'text-[var(--text-secondary)]'}
+							aria-hidden="true"
+						/>
 					</button>
 				{/if}
 
@@ -633,7 +660,11 @@
 					class="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-base transition hover:bg-[var(--bg-card-hover)] cursor-pointer"
 					aria-label={settings.chimesMuted ? t(lang, 'unmuteAnswerSounds') : t(lang, 'muteAnswerSounds')}
 				>
-					<span aria-hidden="true">{settings.chimesMuted ? '🔇' : '🔊'}</span>
+					{#if settings.chimesMuted}
+						<VolumeX size={18} strokeWidth={2.25} aria-hidden="true" />
+					{:else}
+						<Volume2 size={18} strokeWidth={2.25} aria-hidden="true" />
+					{/if}
 				</button>
 			</div>
 		</div>
@@ -735,9 +766,9 @@
 								<button
 									type="button"
 									onclick={() => (showConjugation = true)}
-									class="rounded-xl border border-[var(--border-strong)] px-4 py-2 text-sm font-bold text-[var(--text-secondary)] transition hover:border-accent-orange hover:text-accent-orange-text cursor-pointer"
+									class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] px-4 py-2 text-sm font-bold text-[var(--text-secondary)] transition hover:border-accent-orange hover:text-accent-orange-text cursor-pointer"
 								>
-									<span aria-hidden="true">📋</span>
+									<ClipboardList size={16} strokeWidth={2.25} aria-hidden="true" />
 									{t(lang, 'conjugation')}
 								</button>
 							</div>
@@ -933,19 +964,19 @@
 										{#if isMatched}
 											<span
 												class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-lime text-[11px] font-black text-on-accent"
-												aria-hidden="true">✓</span
+												aria-hidden="true"><Check size={12} strokeWidth={3.5} aria-hidden="true" /></span
 											>
 											<span class="sr-only" lang={lang}>{t(lang, 'matched')}</span>
 										{:else if isMismatch}
 											<span
 												class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-magenta text-[11px] font-black text-on-accent"
-												aria-hidden="true">✕</span
+												aria-hidden="true"><X size={12} strokeWidth={3.5} aria-hidden="true" /></span
 											>
 											<span class="sr-only" lang={lang}>{t(lang, 'notAMatch')}</span>
 										{:else if isPicked}
 											<span
 												class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-orange text-[10px] font-black text-on-accent"
-												aria-hidden="true">●</span
+												aria-hidden="true"><Circle size={8} fill="currentColor" strokeWidth={0} aria-hidden="true" /></span
 											>
 										{/if}
 									</button>
@@ -976,19 +1007,19 @@
 										{#if isMatched}
 											<span
 												class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-lime text-[11px] font-black text-on-accent"
-												aria-hidden="true">✓</span
+												aria-hidden="true"><Check size={12} strokeWidth={3.5} aria-hidden="true" /></span
 											>
 											<span class="sr-only" lang={lang}>{t(lang, 'matched')}</span>
 										{:else if isMismatch}
 											<span
 												class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-magenta text-[11px] font-black text-on-accent"
-												aria-hidden="true">✕</span
+												aria-hidden="true"><X size={12} strokeWidth={3.5} aria-hidden="true" /></span
 											>
 											<span class="sr-only" lang={lang}>{t(lang, 'notAMatch')}</span>
 										{:else if isPicked}
 											<span
 												class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-cyan text-[10px] font-black text-on-accent"
-												aria-hidden="true">●</span
+												aria-hidden="true"><Circle size={8} fill="currentColor" strokeWidth={0} aria-hidden="true" /></span
 											>
 										{/if}
 									</button>
@@ -1020,8 +1051,8 @@
 					</div>
 				{:else if matchDone}
 					<div class="space-y-3 rounded-3xl border border-accent-lime bg-accent-lime/15 p-5">
-						<p class="text-lg font-black text-accent-lime-text">
-							<span aria-hidden="true">✓</span>
+						<p class="flex items-center gap-1.5 text-lg font-black text-accent-lime-text">
+							<Check size={20} strokeWidth={3} aria-hidden="true" />
 							{t(lang, 'correct')}
 						</p>
 						<button
@@ -1050,18 +1081,18 @@
 						<div class="flex items-center justify-between gap-2">
 							<p
 								id="feedback-heading"
-								class="text-lg font-black {grade === 'correct'
+								class="flex items-center gap-1.5 text-lg font-black {grade === 'correct'
 									? 'text-accent-lime-text'
 									: grade === 'almost'
 										? 'text-accent-orange-text'
 										: 'text-accent-magenta-text'}"
 							>
 								{#if grade === 'correct'}
-									<span aria-hidden="true">✓</span> {t(lang, 'correct')}
+									<Check size={20} strokeWidth={3} aria-hidden="true" /> {t(lang, 'correct')}
 								{:else if grade === 'almost'}
-									<span aria-hidden="true">⚠</span> {t(lang, 'almost')}
+									<TriangleAlert size={20} strokeWidth={2.5} aria-hidden="true" /> {t(lang, 'almost')}
 								{:else}
-									<span aria-hidden="true">✕</span> {t(lang, 'notQuite')}
+									<X size={20} strokeWidth={3} aria-hidden="true" /> {t(lang, 'notQuite')}
 								{/if}
 							</p>
 						</div>
@@ -1086,7 +1117,7 @@
 										lang={meaningLang}>{resolveText(currentExercise.card.translation, meaningLang)}</span
 									>
 								</span>
-								<span class="text-base" aria-hidden="true">🔊</span>
+								<Volume2 size={20} strokeWidth={2.25} class="shrink-0" aria-hidden="true" />
 							</button>
 							<button
 								type="button"
@@ -1094,10 +1125,11 @@
 									interruptAutoAdvance();
 									void speaker.speakWord(currentExercise.card, { slow: true });
 								}}
-								class="rounded-full bg-[var(--bg-subtle)] px-2.5 py-1 text-sm hover:bg-accent-cyan/20 cursor-pointer"
+								class="inline-flex items-center justify-center rounded-full bg-[var(--bg-subtle)] px-2.5 py-1 text-sm hover:bg-accent-cyan/20 cursor-pointer"
 								aria-label={t(lang, 'playSlowly')}
+								title={`${t(lang, 'playSlowly')} (0.6×)`}
 							>
-								<span aria-hidden="true">🐢</span>
+								<Turtle size={18} strokeWidth={2.25} aria-hidden="true" />
 							</button>
 						</div>
 
@@ -1112,9 +1144,9 @@
 									interruptAutoAdvance();
 									showConjugation = true;
 								}}
-								class="rounded-xl border border-[var(--border-strong)] px-3.5 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:border-accent-orange hover:text-accent-orange-text cursor-pointer"
+								class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] px-3.5 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:border-accent-orange hover:text-accent-orange-text cursor-pointer"
 							>
-								<span aria-hidden="true">📋</span>
+								<ClipboardList size={14} strokeWidth={2.5} aria-hidden="true" />
 								{t(lang, 'conjugation')}
 							</button>
 						{/if}
@@ -1153,22 +1185,26 @@
 	{:else if phase === 'done'}
 		<main id="main" tabindex="-1" class="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-5 py-12 text-center outline-none">
 			<div
-				class="glow-orange mb-6 flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-accent-orange to-accent-magenta text-6xl shadow-2xl"
+				class="glow-orange mb-6 flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-accent-orange to-accent-magenta text-on-accent shadow-2xl"
 				aria-hidden="true"
 			>
-				🎉
+				<PartyPopper size={56} strokeWidth={2} aria-hidden="true" />
 			</div>
 			<h1 class="text-4xl font-black tracking-tight" lang="nl">{t(lang, 'goedGedaan')}</h1>
 			<p class="mt-1 text-[var(--text-secondary)]">{t(lang, 'lessonComplete')}</p>
 
 			<div class="card-surface mt-8 grid w-full grid-cols-2 gap-4 rounded-3xl p-5 sm:grid-cols-4">
 				<div class="space-y-1">
-					<div class="text-2xl" aria-hidden="true">⭐</div>
+					<div class="flex justify-center text-accent-orange-text" aria-hidden="true">
+						<Star size={28} strokeWidth={2.25} aria-hidden="true" />
+					</div>
 					<div class="tabular-nums text-xl font-black text-accent-orange-text">+{sessionXp}</div>
 					<div class="text-xs text-[var(--text-secondary)]">{t(lang, 'xp')}</div>
 				</div>
 				<div class="space-y-1">
-					<div class="text-2xl" aria-hidden="true">🎯</div>
+					<div class="flex justify-center text-accent-lime-text" aria-hidden="true">
+						<Target size={28} strokeWidth={2.25} aria-hidden="true" />
+					</div>
 					<div class="tabular-nums text-xl font-black text-accent-lime-text" aria-hidden="true">
 						{sessionCorrect}/{sessionAnswered}
 					</div>
@@ -1177,14 +1213,18 @@
 					</div>
 				</div>
 				<div class="space-y-1">
-					<div class="text-2xl" aria-hidden="true">⏱️</div>
+					<div class="flex justify-center text-accent-cyan-text" aria-hidden="true">
+						<Timer size={28} strokeWidth={2.25} aria-hidden="true" />
+					</div>
 					<div class="tabular-nums text-xl font-black text-accent-cyan-text">
 						{formatDurationMSS((Date.now() - sessionStartMs) / 1000)}
 					</div>
 					<div class="text-xs text-[var(--text-secondary)]">{t(lang, 'studyTime')}</div>
 				</div>
 				<div class="space-y-1">
-					<div class="text-2xl" aria-hidden="true">🔥</div>
+					<div class="flex justify-center text-accent-magenta-text" aria-hidden="true">
+						<Flame size={28} strokeWidth={2.25} aria-hidden="true" />
+					</div>
 					<div class="tabular-nums text-xl font-black text-accent-magenta-text">
 						{app.stats.currentStreak}
 					</div>
@@ -1210,8 +1250,8 @@
 		</main>
 	{:else if phase === 'nothingDue'}
 		<main id="main" tabindex="-1" class="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 py-12 text-center outline-none">
-			<div class="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-accent-cyan/15 text-5xl" aria-hidden="true">
-				☕
+			<div class="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-accent-cyan/15 text-accent-cyan-text" aria-hidden="true">
+				<Coffee size={44} strokeWidth={2} aria-hidden="true" />
 			</div>
 			<h1 class="text-3xl font-black">{t(lang, 'allCaughtUp')}</h1>
 			<p class="mt-2 text-[var(--text-secondary)]">{t(lang, 'nothingDueBody')}</p>
