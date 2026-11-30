@@ -52,9 +52,9 @@
 			aria-busy="true"
 		>
 			<img
-				src="/indutch-turkey.svg"
+				src="/indutch-turkey-mark.svg"
 				alt=""
-				class="h-20 w-20 motion-safe:animate-bounce rounded-3xl shadow-xl ring-2 ring-accent-orange/50"
+				class="h-20 w-20 motion-safe:animate-bounce rounded-3xl bg-[var(--bg-subtle)] p-2"
 			/>
 			<div class="space-y-1" role="status">
 				<p class="text-xl font-black">{t(lang, 'loadingCatalog')}</p>
@@ -93,9 +93,9 @@
 				<div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
 					<a href="/app" class="flex items-center gap-2.5">
 						<img
-							src="/indutch-turkey.svg"
+							src="/indutch-turkey-mark.svg"
 							alt=""
-							class="h-9 w-9 rounded-xl ring-1 ring-accent-orange/50"
+							class="h-9 w-9 rounded-xl bg-[var(--bg-subtle)] p-1"
 						/>
 						<span class="brand-wordmark text-xl font-black">InDutch</span>
 					</a>

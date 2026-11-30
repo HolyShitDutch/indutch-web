@@ -35,9 +35,9 @@
 	<header class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
 		<a href="/" class="flex items-center gap-3">
 			<img
-				src="/indutch-turkey.svg"
+				src="/indutch-turkey-mark.svg"
 				alt=""
-				class="h-11 w-11 rounded-2xl shadow-lg ring-2 ring-accent-orange/50"
+				class="h-11 w-11 rounded-2xl bg-[var(--bg-subtle)] p-1"
 			/>
 			<span
 				class="brand-wordmark text-2xl font-black tracking-tight"

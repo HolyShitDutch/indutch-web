@@ -20,9 +20,9 @@
 		<div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
 			<a href="/" class="flex items-center gap-2.5">
 				<img
-					src="/indutch-turkey.svg"
+					src="/indutch-turkey-mark.svg"
 					alt=""
-					class="h-8 w-8 rounded-xl ring-1 ring-accent-orange/50"
+					class="h-8 w-8 rounded-xl bg-[var(--bg-subtle)] p-1"
 				/>
 				<span class="brand-wordmark text-lg font-black">InDutch</span>
 			</a>

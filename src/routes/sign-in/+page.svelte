@@ -64,9 +64,9 @@
 <main id="main" class="rave-backdrop flex min-h-screen flex-col items-center justify-center px-5 py-12">
 	<a href="/" class="mb-8 flex items-center gap-3">
 		<img
-			src="/indutch-turkey.svg"
+			src="/indutch-turkey-mark.svg"
 			alt=""
-			class="h-12 w-12 rounded-2xl shadow-lg ring-2 ring-accent-orange/50"
+			class="h-12 w-12 rounded-2xl bg-[var(--bg-subtle)] p-1.5"
 		/>
 		<span
 			class="brand-wordmark text-3xl font-black"
