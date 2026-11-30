@@ -1,25 +1,21 @@
 import { describe, expect, it } from 'vitest';
+import { createNewMemory } from './fsrs';
 import { addXpInState, createEmptyProgressState, MAX_XP_PER_DEVICE_PER_DAY } from './progress';
 import type { Card, Conjugation, Deck, Memory } from './types';
 import {
-	buildVerbSession,
+	comesBack,
 	filterVerbs,
-	parseVerbFilter,
-	verbFilterQuery,
-	chooseAux,
-	choosePast,
-	choosePerfect,
-	combinedGrade,
-	gradeForm,
-	gradeParts,
+	formatInterval,
 	isIrregular,
 	MAX_NEW,
 	newVerbs,
-	partsFrame,
+	nextInterval,
+	parseVerbFilter,
+	perfectForms,
 	planSession,
-	regularized,
-	sentenceText,
+	sessionQueue,
 	stemVowel,
+	verbFilterQuery,
 	verbItems,
 	vowelPattern,
 	type VerbItem
@@ -54,13 +50,9 @@ const ROWS: Record<string, string> = {
 		'heb honger|hebt honger|heeft honger|hebben honger|hebben honger|hebben honger|had honger|hadden honger|hebben|honger gehad',
 	'houden van':
 		'houd van|houdt van|houdt van|houden van|houden van|houden van|hield van|hielden van|hebben|gehouden van',
-	'zich scheren':
-		'scheer me|scheert je|scheert zich|scheren ons|scheren je|scheren zich|schoor me|schoren ons|hebben|zich geschoren',
 	beginnen: 'begin|begint|begint|beginnen|beginnen|beginnen|begon|begonnen|zijn|begonnen',
 	zwemmen: 'zwem|zwemt|zwemt|zwemmen|zwemmen|zwemmen|zwom|zwommen|hebben/zijn|gezwommen',
-	skiën: 'ski|skiet|skiet|skiën|skiën|skiën|skiede|skieden|hebben/zijn|geskied',
-	genezen: 'genees|geneest|geneest|genezen|genezen|genezen|genas|genazen|hebben/zijn|genezen',
-	geven: 'geef|geeft|geeft|geven|geven|geven|gaf|gaven|hebben|gegeven'
+	skiën: 'ski|skiet|skiet|skiën|skiën|skiën|skiede|skieden|hebben/zijn|geskied'
 };
 
 function card(dutch: string, level: Card['level'] = 'A1'): Card {
@@ -139,115 +131,6 @@ describe('vowel patterns', () => {
 	});
 });
 
-describe('regularized forms', () => {
-	it("follows 't kofschip on the infinitive, so z and v give -de", () => {
-		const c = card('lezen');
-		expect(regularized(c, c.conjugation!)).toEqual({
-			pastSingular: 'leesde',
-			pastPlural: 'leesden',
-			participle: 'geleesd'
-		});
-		const k = card('kopen');
-		expect(regularized(k, k.conjugation!).participle).toBe('gekoopt');
-	});
-
-	it('keeps a particle in front and leaves ge- off where the verb has none', () => {
-		const s = card('opstaan');
-		expect(regularized(s, s.conjugation!).participle).toBe('opgestad');
-		const v = card('verkopen');
-		expect(regularized(v, v.conjugation!).participle).toBe('verkoopt');
-	});
-
-	it("doesn't take a verb's own ge- for the prefix", () => {
-		const g = card('genezen');
-		expect(regularized(g, g.conjugation!).participle).toBe('geneesd');
-		const v = card('geven');
-		expect(regularized(v, v.conjugation!).participle).toBe('gegeefd');
-	});
-});
-
-describe('sentence frames', () => {
-	it('puts a separable particle and a reflexive pronoun after the subject', () => {
-		const past = choosePast(item('opstaan'), false, fixedRng);
-		expect(past.type === 'choosePast' && sentenceText(past)).toBe('Gisteren ___ ik op.');
-		const plural = choosePast(item('zich scheren'), true, fixedRng);
-		expect(plural.type === 'choosePast' && sentenceText(plural, plural.answer)).toBe(
-			'Gisteren schoren wij ons.'
-		);
-	});
-
-	it('blanks only the participle in the perfect', () => {
-		const k = choosePerfect(item('honger hebben'), fixedRng);
-		expect(k.type === 'choosePerfect' && sentenceText(k)).toBe('Hij heeft honger ___.');
-		const z = choosePerfect(item('zich scheren'), fixedRng);
-		expect(z.type === 'choosePerfect' && sentenceText(z, z.answer)).toBe('Hij heeft zich geschoren.');
-	});
-
-	it('leaves a preposition open instead of ending the sentence on it', () => {
-		const k = choosePast(item('houden van'), false, fixedRng);
-		expect(k.type === 'choosePast' && sentenceText(k, k.answer)).toBe('Gisteren hield ik van …');
-	});
-
-	it('offers the regular form and the other number as wrong options', () => {
-		const k = choosePast(item('lezen'), false, fixedRng);
-		expect(k.type === 'choosePast' && [...k.options].sort()).toEqual(['las', 'lazen', 'leesde']);
-		const p = choosePerfect(item('schrijven'), fixedRng);
-		expect(p.type === 'choosePerfect' && p.options).toHaveLength(3);
-		expect(p.type === 'choosePerfect' && p.options).toContain('geschrijfd');
-	});
-
-	it("gives a mixed verb's weak past no made-up options", () => {
-		const p = choosePerfect(item('bakken'), fixedRng);
-		expect(p.type === 'choosePerfect' && p.options).not.toContain('gebakteen');
-		const session = buildVerbSession({ due: [], fresh: [item('bakken')], extra: [] }, () => null, fixedRng);
-		expect(session.map((e) => e.kind.type)).not.toContain('choosePast');
-	});
-
-	it('skips the auxiliary question for a verb that takes either', () => {
-		expect(chooseAux(item('zwemmen'), fixedRng)).toBeNull();
-		const k = chooseAux(item('opstaan'), fixedRng);
-		expect(k?.type === 'chooseAux' && k.answer).toBe('is');
-	});
-});
-
-describe('grading', () => {
-	it('allows a typo but never the regular form', () => {
-		expect(gradeForm('schreef', ['schreef'])).toBe('correct');
-		expect(gradeForm('schreeef', ['schreef'])).toBe('almost');
-		expect(gradeForm('las', ['las'])).toBe('correct');
-		expect(gradeForm('lss', ['las'])).toBe('wrong');
-		expect(gradeForm('gekoopt', ['gekocht'], ['gekoopt'])).toBe('wrong');
-	});
-
-	it('asks only for the verb, with the rest of the sentence around the gaps', () => {
-		expect(partsFrame(item('honger hebben'))).toEqual({
-			pastSingular: { answers: ['had'], rest: 'honger' },
-			pastPlural: { answers: ['hadden'], rest: 'honger' },
-			aux: ['heeft'],
-			participle: { before: 'honger', answer: 'gehad', after: '' }
-		});
-		expect(partsFrame(item('houden van')).participle).toEqual({ before: '', answer: 'gehouden', after: 'van' });
-	});
-
-	it('grades every part and fails the verb on any wrong one', () => {
-		const lezen = item('lezen');
-		const right = gradeParts(lezen, { pastSingular: 'las', pastPlural: 'lazen', aux: 'heeft', participle: 'gelezen' });
-		expect(combinedGrade(right)).toBe('correct');
-		const wrongAux = gradeParts(lezen, { pastSingular: 'las', pastPlural: 'lazen', aux: 'is', participle: 'gelezen' });
-		expect(wrongAux.aux).toBe('wrong');
-		expect(combinedGrade(wrongAux)).toBe('wrong');
-		const regular = gradeParts(item('opstaan'), { pastSingular: 'stade', pastPlural: 'stonden', aux: 'is', participle: 'opgestaan' });
-		expect(regular.pastSingular).toBe('wrong');
-	});
-
-	it('accepts either auxiliary when the verb takes both', () => {
-		const z = item('zwemmen');
-		for (const aux of ['heeft', 'is']) {
-			expect(gradeParts(z, { pastSingular: 'zwom', pastPlural: 'zwommen', aux, participle: 'gezwommen' }).aux).toBe('correct');
-		}
-	});
-});
-
 describe('sessions', () => {
 	const now = Date.UTC(2026, 10, 30, 12);
 	const day = 86_400_000;
@@ -290,15 +173,42 @@ describe('sessions', () => {
 		expect(newVerbs([start, ...rest], 2).map((i) => i.card.dutch)).toEqual(['kopen', 'verkopen']);
 	});
 
-	it('introduces a new verb before quizzing it, then quizzes it twice', () => {
-		const session = buildVerbSession({ due: [], fresh: [items[0]], extra: [] }, () => null, fixedRng);
-		expect(session.map((e) => e.kind.type)[0]).toBe('study');
-		expect(session.filter((e) => e.kind.type !== 'study')).toHaveLength(2);
+	it('shows reviews first and keeps the new verbs together at the end', () => {
+		const queue = sessionQueue({ due: items.slice(0, 3), fresh: items.slice(3, 5), extra: [] }, fixedRng);
+		expect(queue).toHaveLength(5);
+		expect(queue.slice(3)).toEqual(items.slice(3, 5));
+		expect(new Set(queue.slice(0, 3))).toEqual(new Set(items.slice(0, 3)));
 	});
 
-	it('types the forms of a verb once it is stable', () => {
-		const session = buildVerbSession({ due: [items[0]], fresh: [], extra: [] }, () => 10, fixedRng);
-		expect(session.map((e) => e.kind.type)).toEqual(['typeParts']);
+	it('brings a card back in the session until it leaves the learning steps', () => {
+		expect(comesBack(createNewMemory())).toBe(true);
+		expect(comesBack(memory(now + day, 5))).toBe(false);
+	});
+});
+
+describe('rating buttons', () => {
+	const now = Date.UTC(2026, 10, 30, 12);
+
+	it('shows the learning steps for a new card, as Anki does', () => {
+		const fresh = createNewMemory();
+		expect(formatInterval(nextInterval(fresh, 1, now))).toBe('1m');
+		expect(formatInterval(nextInterval(fresh, 3, now))).toBe('10m');
+		expect(nextInterval(fresh, 4, now)).toBeGreaterThan(86_400_000);
+	});
+
+	it('rounds intervals to one unit', () => {
+		expect(formatInterval(30_000)).toBe('1m');
+		expect(formatInterval(3 * 3_600_000)).toBe('3h');
+		expect(formatInterval(4 * 86_400_000)).toBe('4d');
+		expect(formatInterval(65 * 86_400_000)).toBe('2mo');
+		expect(formatInterval(548 * 86_400_000)).toBe('1.5y');
+	});
+});
+
+describe('card back', () => {
+	it('lists the perfect with every auxiliary the verb takes', () => {
+		expect(perfectForms(item('lezen').conjugation)).toEqual(['heeft gelezen']);
+		expect(perfectForms(item('zwemmen').conjugation)).toEqual(['heeft gezwommen', 'is gezwommen']);
 	});
 });
 
