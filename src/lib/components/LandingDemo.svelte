@@ -76,18 +76,27 @@
 		speakDemo('het broodje kaas', false);
 	}
 
-	function tapPoolTile(idx: number) {
+	async function tapPoolTile(idx: number) {
 		if (tileGrade !== null || placedIndices.includes(idx)) return;
 		const word = tilePool[idx];
 		placedIndices = [...placedIndices, idx];
+		const wordMs = speaker.speakClip(`/audio/tiles/${word}.mp3`, word, false);
 		if (placedIndices.length === tilePool.length) {
 			const placedWords = placedIndices.map((i) => tilePool[i]);
-			tileGrade = gradeSentenceTiles(placedWords, tileSolution);
-			speaker.playChime(tileGrade === 'wrong' ? 'wrong' : 'correct');
-			speakDemo('We hebben een serieus probleem.', false);
+			const grade = gradeSentenceTiles(placedWords, tileSolution);
+			tileGrade = grade;
 			void focusIn('[data-demo-replay]');
+			const ms = await wordMs;
+			if (step !== 2 || tileGrade !== grade) return;
+			if (ms > 0) {
+				await new Promise((r) => setTimeout(r, ms));
+				if (step !== 2 || tileGrade !== grade) return;
+			}
+			speaker.playChime(grade === 'wrong' ? 'wrong' : 'correct');
+			await new Promise((r) => setTimeout(r, 250));
+			if (step !== 2 || tileGrade !== grade) return;
+			speakDemo('We hebben een serieus probleem.', false);
 		} else {
-			void speaker.speakClip(`/audio/tiles/${word}.mp3`, word, false);
 			// The tapped tile is now disabled: keep focus on the next free tile (WCAG 2.4.3).
 			for (let s = 1; s < tilePool.length; s++) {
 				const next = (idx + s) % tilePool.length;
