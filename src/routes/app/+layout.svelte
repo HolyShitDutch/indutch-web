@@ -13,7 +13,8 @@
 
 	let isImmersive = $derived(
 		page.url.pathname.startsWith('/app/lesson') ||
-			page.url.pathname.startsWith('/app/flashcards')
+			page.url.pathname.startsWith('/app/flashcards') ||
+			page.url.pathname.startsWith('/app/verbs/practice')
 	);
 
 	const navItems: { href: string; labelKey: StringKey; icon?: LucideIcon; exact?: boolean }[] = [

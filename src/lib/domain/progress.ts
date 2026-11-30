@@ -143,6 +143,24 @@ export function xpByDay(state: ProgressState): Record<string, number> {
 	return out;
 }
 
+/** Adds XP to today's row for this device, capped at MAX_XP_PER_DEVICE_PER_DAY. */
+export function addXpInState(
+	state: ProgressState,
+	deviceId: string,
+	xp: number,
+	now: Date = new Date()
+): ProgressState {
+	const today = dayKey(now);
+	const xpDays = state.xpDays.map((row) => ({ ...row }));
+	const row = xpDays.find((r) => r.date === today && r.deviceId === deviceId);
+	if (row) {
+		row.xp = Math.min(MAX_XP_PER_DEVICE_PER_DAY, row.xp + xp);
+	} else {
+		xpDays.push({ date: today, deviceId, xp: Math.min(MAX_XP_PER_DEVICE_PER_DAY, xp) });
+	}
+	return { ...state, xpDays };
+}
+
 /**
  * Records a review answer locally, returning the generated ReviewEvent and updated state.
  */
@@ -169,24 +187,8 @@ export function recordReviewInState(
 	const memories = new Map(state.memories);
 	memories.set(params.cardId, nextMemory);
 
-	// XP
 	const xpEarned = xpForRating(params.rating);
-	const xpDays = state.xpDays.map((row) => ({ ...row }));
-	const existingXpIdx = xpDays.findIndex(
-		(r) => r.date === today && r.deviceId === params.deviceId
-	);
-	if (existingXpIdx >= 0) {
-		xpDays[existingXpIdx].xp = Math.min(
-			MAX_XP_PER_DEVICE_PER_DAY,
-			xpDays[existingXpIdx].xp + xpEarned
-		);
-	} else {
-		xpDays.push({
-			date: today,
-			deviceId: params.deviceId,
-			xp: Math.min(MAX_XP_PER_DEVICE_PER_DAY, xpEarned)
-		});
-	}
+	const { xpDays } = addXpInState(state, params.deviceId, xpEarned, now);
 
 	// Mistakes
 	const mistakes = new Map(state.mistakes);

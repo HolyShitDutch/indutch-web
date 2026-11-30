@@ -8,6 +8,8 @@
 	} from '$lib/domain/selection';
 	import { MAX_NEW_CARDS, MAX_REVIEWS } from '$lib/domain/lessonBuilder';
 	import { resolveText } from '$lib/domain/types';
+	import { verbItems } from '$lib/domain/verbs';
+	import { verbs } from '$lib/stores/verbs.svelte';
 	import { formatDurationHMM, formatMinutesLabel, t } from '$lib/i18n/strings';
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
@@ -15,6 +17,7 @@
 	import { categoryIcon } from '$lib/icons/categoryIcon';
 	import {
 		ChevronRight,
+		ClipboardList,
 		Flame,
 		LayoutGrid,
 		Play,
@@ -74,6 +77,21 @@
 		)
 	);
 
+	$effect.pre(() => {
+		if (app.username) verbs.open(app.username);
+	});
+
+	let verbCounts = $derived.by(() => {
+		let due = 0;
+		let fresh = 0;
+		for (const item of verbItems(app.decks)) {
+			const m = verbs.memories.get(item.card.id);
+			if (!m || m.lastReview === null) fresh++;
+			else if (m.due <= nowMs) due++;
+		}
+		return { due, fresh };
+	});
+
 	let stats = $derived(app.stats);
 	let goalSec = $derived(settings.dailyGoalMinutes * 60);
 	let goalPct = $derived(goalSec > 0 ? Math.min(100, (stats.todaySeconds / goalSec) * 100) : 0);
@@ -106,6 +124,24 @@
 				<LayoutGrid size={20} strokeWidth={2.25} aria-hidden="true" />
 			</span>
 			<span class="font-bold">{t(lang, 'chooseCategory')}</span>
+		</div>
+		<ChevronRight size={20} class="text-[var(--text-muted)]" aria-hidden="true" />
+	</a>
+
+	<a
+		href="/app/verbs"
+		class="card-surface flex items-center justify-between rounded-2xl px-5 py-4 transition hover:border-accent-cyan active:scale-[0.99]"
+	>
+		<div class="flex items-center gap-3">
+			<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/15 text-accent-cyan-text" aria-hidden="true">
+				<ClipboardList size={20} strokeWidth={2.25} aria-hidden="true" />
+			</span>
+			<span>
+				<span class="block font-bold">{t(lang, 'verbsTitle')}</span>
+				<span class="block text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+					{t(lang, 'verbsHomeLabel', { d: verbCounts.due, n: verbCounts.fresh })}
+				</span>
+			</span>
 		</div>
 		<ChevronRight size={20} class="text-[var(--text-muted)]" aria-hidden="true" />
 	</a>

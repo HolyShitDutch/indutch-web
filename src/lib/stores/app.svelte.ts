@@ -2,6 +2,7 @@ import { api, ApiError } from '$lib/api/client';
 import { replayMemories } from '$lib/domain/fsrs';
 import {
 	addStudySecondsInState,
+	addXpInState,
 	buildDailyTallyFromEvents,
 	computeStudyStats,
 	createEmptyProgressState,
@@ -157,6 +158,18 @@ class AppStore {
 		});
 
 		return { xpEarned };
+	}
+
+	/** XP earned outside the review log (verb practice). */
+	async awardXp(xp: number): Promise<void> {
+		if (xp <= 0) return;
+		this.progress = addXpInState(this.progress, this.deviceId, xp);
+		try {
+			const merged = await api.putProgress(toProgressPayload(this.progress));
+			this.progress = mergeProgressPayload(this.progress, merged);
+		} catch (err) {
+			console.warn('Sync XP failed:', err);
+		}
 	}
 
 	async addStudyTime(seconds: number): Promise<void> {
