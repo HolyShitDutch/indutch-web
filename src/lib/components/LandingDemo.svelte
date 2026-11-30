@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { gradeSentenceTiles } from '$lib/domain/sentenceTiles';
-	import { speaker } from '$lib/domain/speaker';
+	import { speaker, type VoiceSlot } from '$lib/domain/speaker';
 	import type { Language } from '$lib/domain/types';
 	import { t } from '$lib/i18n/strings';
+	import { settings } from '$lib/stores/settings.svelte';
+	import ManIcon from '$lib/icons/ManIcon.svelte';
+	import WomanIcon from '$lib/icons/WomanIcon.svelte';
 	import { tick } from 'svelte';
 	import {
 		ArrowRight,
@@ -53,14 +56,32 @@
 	let placedIndices = $state<number[]>([]);
 	let tileGrade = $state<'correct' | 'almost' | 'wrong' | null>(null);
 
-	const demoClips: Record<string, string> = {
-		'het ravefeest': '/audio/demo-ravefeest.mp3?v=2',
-		'het broodje kaas': '/audio/demo-broodje-kaas.mp3',
-		'We hebben een serieus probleem.': '/audio/demo-serieus-probleem.mp3'
+	const demoClips: Record<VoiceSlot, Record<string, string>> = {
+		1: {
+			'het ravefeest': '/audio/demo-ravefeest.mp3?v=2',
+			'het broodje kaas': '/audio/demo-broodje-kaas.mp3',
+			'We hebben een serieus probleem.': '/audio/demo-serieus-probleem.mp3'
+		},
+		2: {
+			'het ravefeest': '/audio/male/demo-ravefeest.mp3',
+			'het broodje kaas': '/audio/male/demo-broodje-kaas.mp3',
+			'We hebben een serieus probleem.': '/audio/male/demo-serieus-probleem.mp3'
+		}
 	};
 
-	function speakDemo(text: string, slow = false) {
-		const url = demoClips[text];
+	function tileUrl(word: string, slot: VoiceSlot = settings.voiceSlot): string {
+		return slot === 2 ? `/audio/tiles/male/${word}.mp3` : `/audio/tiles/${word}.mp3`;
+	}
+
+	function selectVoice(slot: VoiceSlot, replayText?: string) {
+		settings.voiceSlot = slot;
+		if (replayText) {
+			speakDemo(replayText, false, slot);
+		}
+	}
+
+	function speakDemo(text: string, slow = false, slot: VoiceSlot = settings.voiceSlot) {
+		const url = demoClips[slot][text];
 		if (url) {
 			void speaker.speakClip(url, text, slow);
 		} else {
@@ -80,7 +101,7 @@
 		if (tileGrade !== null || placedIndices.includes(idx)) return;
 		const word = tilePool[idx];
 		placedIndices = [...placedIndices, idx];
-		const wordMs = speaker.speakClip(`/audio/tiles/${word}.mp3`, word, false);
+		const wordMs = speaker.speakClip(tileUrl(word), word, false);
 		if (placedIndices.length === tilePool.length) {
 			const placedWords = placedIndices.map((i) => tilePool[i]);
 			const grade = gradeSentenceTiles(placedWords, tileSolution);
@@ -143,9 +164,41 @@
 				</button>
 			{/each}
 		</div>
-		<span class="rounded-full bg-accent-cyan/15 px-3 py-1 text-xs font-bold text-accent-cyan-text">
-			{step + 1} / 3
-		</span>
+		<div class="flex items-center gap-2">
+			<div
+				class="flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
+				role="group"
+				aria-label={lang === 'zh-Hant' ? '語音' : 'Voice'}
+			>
+				<button
+					type="button"
+					onclick={() => selectVoice(1, step === 0 ? 'het ravefeest' : step === 1 ? 'het broodje kaas' : undefined)}
+					aria-pressed={settings.voiceSlot === 1}
+					aria-label={t(lang, 'playFemaleVoice')}
+					title={t(lang, 'playFemaleVoice')}
+					class="inline-flex h-8 w-8 items-center justify-center rounded-full transition cursor-pointer {settings.voiceSlot === 1
+						? 'bg-accent-orange text-on-accent'
+						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+				>
+					<WomanIcon size={16} strokeWidth={2.25} />
+				</button>
+				<button
+					type="button"
+					onclick={() => selectVoice(2, step === 0 ? 'het ravefeest' : step === 1 ? 'het broodje kaas' : undefined)}
+					aria-pressed={settings.voiceSlot === 2}
+					aria-label={t(lang, 'playMaleVoice')}
+					title={t(lang, 'playMaleVoice')}
+					class="inline-flex h-8 w-8 items-center justify-center rounded-full transition cursor-pointer {settings.voiceSlot === 2
+						? 'bg-accent-orange text-on-accent'
+						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+				>
+					<ManIcon size={16} strokeWidth={2.25} />
+				</button>
+			</div>
+			<span class="rounded-full bg-accent-cyan/15 px-3 py-1 text-xs font-bold text-accent-cyan-text">
+				{step + 1} / 3
+			</span>
+		</div>
 	</div>
 
 	<!-- Persistent live region for quiz feedback (WCAG 4.1.3) -->
@@ -174,22 +227,53 @@
 			<p class="text-xl font-semibold text-[var(--text-secondary)]">
 				{lang === 'zh-Hant' ? '電音派對' : 'rave party'}
 			</p>
-			<div class="flex justify-center gap-3">
+			<div class="flex items-center justify-center gap-3">
 				<button
 					type="button"
-					onclick={() => speakDemo('het ravefeest', false)}
-					class="inline-flex items-center gap-1.5 rounded-2xl bg-accent-orange px-5 py-2.5 text-sm font-bold text-on-accent shadow-lg transition hover:brightness-110 active:scale-95 cursor-pointer"
+					onclick={() => selectVoice(1, 'het ravefeest')}
+					aria-pressed={settings.voiceSlot === 1}
+					aria-label={t(lang, 'playFemaleVoice')}
+					title={t(lang, 'playFemaleVoice')}
+					class="relative inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl px-4 text-base font-semibold transition active:scale-95 cursor-pointer {settings.voiceSlot === 1
+						? 'bg-accent-orange/15 text-accent-orange-text ring-2 ring-accent-orange'
+						: 'bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)]'}"
 				>
-					<Volume2 size={18} strokeWidth={2.25} aria-hidden="true" />
-					{lang === 'zh-Hant' ? '正常語速' : 'Listen'}
+					<WomanIcon size={18} strokeWidth={2.25} />
+					<Volume2 size={16} strokeWidth={2.25} aria-hidden="true" />
+					{#if settings.voiceSlot === 1}
+						<span
+							class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-orange text-[11px] font-black text-on-accent"
+							aria-hidden="true"><Check size={12} strokeWidth={3.5} aria-hidden="true" /></span
+						>
+					{/if}
+				</button>
+				<button
+					type="button"
+					onclick={() => selectVoice(2, 'het ravefeest')}
+					aria-pressed={settings.voiceSlot === 2}
+					aria-label={t(lang, 'playMaleVoice')}
+					title={t(lang, 'playMaleVoice')}
+					class="relative inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl px-4 text-base font-semibold transition active:scale-95 cursor-pointer {settings.voiceSlot === 2
+						? 'bg-accent-orange/15 text-accent-orange-text ring-2 ring-accent-orange'
+						: 'bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)]'}"
+				>
+					<ManIcon size={18} strokeWidth={2.25} />
+					<Volume2 size={16} strokeWidth={2.25} aria-hidden="true" />
+					{#if settings.voiceSlot === 2}
+						<span
+							class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-orange text-[11px] font-black text-on-accent"
+							aria-hidden="true"><Check size={12} strokeWidth={3.5} aria-hidden="true" /></span
+						>
+					{/if}
 				</button>
 				<button
 					type="button"
 					onclick={() => speakDemo('het ravefeest', true)}
 					aria-label={`${t(lang, 'playSlowly')} 0.6×`}
-					class="inline-flex items-center gap-1.5 rounded-2xl bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-semibold transition hover:bg-accent-cyan/20 active:scale-95 cursor-pointer"
+					title={`${t(lang, 'playSlowly')} (0.6×)`}
+					class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--bg-subtle)] transition hover:bg-accent-cyan/20 active:scale-95 cursor-pointer"
 				>
-					<Turtle size={18} strokeWidth={2.25} aria-hidden="true" /> 0.6×
+					<Turtle size={18} strokeWidth={2.25} aria-hidden="true" />
 				</button>
 			</div>
 			<div class="pt-2">
