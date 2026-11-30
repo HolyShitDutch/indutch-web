@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { hasModifier, isInteractiveTarget, isTextEntryTarget } from '$lib/a11y/keys';
 	import ConjugationModal from '$lib/components/ConjugationModal.svelte';
+	import ExampleBlock from '$lib/components/ExampleBlock.svelte';
 	import SpeakControls from '$lib/components/SpeakControls.svelte';
 	import { createNewMemory, retrievability } from '$lib/domain/fsrs';
 	import { speaker } from '$lib/domain/speaker';
@@ -12,8 +13,8 @@
 		formatInterval,
 		nextInterval,
 		parseVerbFilter,
+		participleDisplay,
 		pickNext,
-		perfectForms,
 		planSession,
 		sessionSteps,
 		verbItems,
@@ -267,28 +268,32 @@
 				<SpeakControls {card} />
 
 				{#if showForms}
-					<dl class="mt-2 w-full space-y-3 border-t border-[var(--border-subtle)] pt-5 text-2xl font-bold" lang="nl">
-						<div>
-							<dt class="sr-only">{t(lang, 'pastIk')}</dt>
-							<dd><span class="text-[var(--text-secondary)]">ik</span> {c.pastSingular}</dd>
-						</div>
-						<div>
-							<dt class="sr-only">{t(lang, 'pastWij')}</dt>
-							<dd><span class="text-[var(--text-secondary)]">wij</span> {c.pastPlural}</dd>
-						</div>
-						<div>
-							<dt class="sr-only">{t(lang, 'perfectHij')}</dt>
-							<dd><span class="text-[var(--text-secondary)]">hij</span> {perfectForms(c).join(' / ')}</dd>
-						</div>
-					</dl>
-					<button
-						type="button"
-						onclick={() => (showConjugation = true)}
-						class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:border-accent-orange hover:text-accent-orange-text cursor-pointer"
-					>
-						<ClipboardList size={14} strokeWidth={2.5} aria-hidden="true" />
-						{t(lang, 'conjugation')}
-					</button>
+					{@const part = participleDisplay(c)}
+					<div class="mt-2 flex w-full flex-col items-center gap-4 border-t border-[var(--border-subtle)] pt-5">
+						<p class="text-2xl font-extrabold tracking-tight" lang="nl">
+							{card.dutch}
+							<span class="mx-1 text-[var(--text-muted)]" aria-hidden="true">–</span>
+							{c.pastSingular}
+							<span class="mx-1 text-[var(--text-muted)]" aria-hidden="true">–</span>
+							{#if part.aux}
+								<span class="text-accent-cyan-text">{part.aux}</span>{' '}
+							{/if}
+							{part.participle}
+						</p>
+						{#if card.example}
+							<div class="w-full border-t border-[var(--border-subtle)] pt-4">
+								<ExampleBlock {card} centered />
+							</div>
+						{/if}
+						<button
+							type="button"
+							onclick={() => (showConjugation = true)}
+							class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:border-accent-orange hover:text-accent-orange-text cursor-pointer"
+						>
+							<ClipboardList size={14} strokeWidth={2.5} aria-hidden="true" />
+							{t(lang, 'conjugation')}
+						</button>
+					</div>
 				{:else}
 					<p class="mt-auto text-xs font-medium text-[var(--text-muted)]">
 						{settings.keyboardShortcuts ? t(lang, 'tapToReveal') : t(lang, 'tapToRevealNoKeys')}

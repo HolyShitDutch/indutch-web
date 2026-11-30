@@ -4,7 +4,7 @@
 	import {
 		filterVerbs,
 		levelsOf,
-		perfectForms,
+		participleDisplay,
 		verbFilterQuery,
 		verbItems,
 		verbStatus,
@@ -140,6 +140,7 @@
 			<ul class="card-surface divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl">
 				{#each g.items as item (item.card.id)}
 					{@const status = verbStatus(verbs.memories.get(item.card.id), verbs.mistakeIds.has(item.card.id))}
+					{@const part = participleDisplay(item.conjugation)}
 					<li>
 						<button
 							type="button"
@@ -153,7 +154,7 @@
 								</span>
 							</span>
 							<span class="hidden text-right text-sm sm:block" lang="nl">
-								{item.conjugation.pastSingular} · {perfectForms(item.conjugation).join(' / ')}
+								{item.conjugation.pastSingular} – {#if part.aux}<span class="font-semibold text-accent-cyan-text">{part.aux}</span>{' '}{/if}{part.participle}
 							</span>
 							<span class="shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold {statusClass[status]}">
 								{t(lang, statusLabel[status])}

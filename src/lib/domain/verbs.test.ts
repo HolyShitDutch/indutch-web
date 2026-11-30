@@ -12,6 +12,7 @@ import {
 	nextInterval,
 	parseVerbFilter,
 	pickNext,
+	participleDisplay,
 	perfectForms,
 	planSession,
 	sessionSteps,
@@ -249,6 +250,15 @@ describe('card back', () => {
 	it('lists the perfect with every auxiliary the verb takes', () => {
 		expect(perfectForms(item('lezen').conjugation)).toEqual(['heeft gelezen']);
 		expect(perfectForms(item('zwemmen').conjugation)).toEqual(['heeft gezwommen', 'is gezwommen']);
+	});
+
+	it('omits default hebben in principal-parts display and shows zijn when applicable', () => {
+		expect(participleDisplay(item('lezen').conjugation)).toEqual({ aux: null, participle: 'gelezen' });
+		expect(participleDisplay(item('opstaan').conjugation)).toEqual({ aux: 'is', participle: 'opgestaan' });
+		expect(participleDisplay(item('zwemmen').conjugation)).toEqual({
+			aux: 'heeft / is',
+			participle: 'gezwommen'
+		});
 	});
 });
 

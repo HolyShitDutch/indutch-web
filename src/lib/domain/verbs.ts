@@ -134,6 +134,16 @@ export function perfectForms(c: Conjugation): string[] {
 	return aux.map((a) => `${a} ${c.participle}`);
 }
 
+/**
+ * Participle for principal-parts drills ("gelachen", "is opgestaan", "heeft / is gezwommen"):
+ * omits the default `hebben` auxiliary and only shows `is` / `heeft / is` when `zijn` applies.
+ */
+export function participleDisplay(c: Conjugation): { aux: string | null; participle: string } {
+	if (c.auxiliary === 'zijn') return { aux: 'is', participle: c.participle };
+	if (c.auxiliary === 'hebben/zijn') return { aux: 'heeft / is', participle: c.participle };
+	return { aux: null, participle: c.participle };
+}
+
 // --- Sessions ---
 
 export const MAX_DUE = 20;
