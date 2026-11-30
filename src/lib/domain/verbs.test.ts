@@ -14,7 +14,7 @@ import {
 	pickNext,
 	perfectForms,
 	planSession,
-	sessionQueue,
+	sessionSteps,
 	stemVowel,
 	verbFilterQuery,
 	verbItems,
@@ -174,17 +174,30 @@ describe('sessions', () => {
 		expect(newVerbs([start, ...rest], 2).map((i) => i.card.dutch)).toEqual(['kopen', 'verkopen']);
 	});
 
-	it('shows reviews first and keeps the new verbs together at the end', () => {
-		const queue = sessionQueue({ due: items.slice(0, 3), fresh: items.slice(3, 5), extra: [] }, fixedRng);
-		expect(queue).toHaveLength(5);
-		expect(queue.slice(3)).toEqual(items.slice(3, 5));
-		expect(new Set(queue.slice(0, 3))).toEqual(new Set(items.slice(0, 3)));
+	it('puts reviews first, then introduces new verbs in pairs before reviewing them', () => {
+		const steps = sessionSteps(
+			{ due: items.slice(0, 2), fresh: items.slice(2, 5), extra: [] },
+			fixedRng
+		);
+		// 2 due reviews + (2 intro + 2 review) + (1 intro + 1 review) = 8 steps
+		expect(steps).toHaveLength(8);
+		expect(steps.slice(0, 2).map((s) => s.kind)).toEqual(['review', 'review']);
+		expect(new Set(steps.slice(0, 2).map((s) => s.item))).toEqual(new Set(items.slice(0, 2)));
+		expect(steps.slice(2).map((s) => `${s.kind}:${s.item.card.dutch}`)).toEqual([
+			`intro:${items[2].card.dutch}`,
+			`intro:${items[3].card.dutch}`,
+			`review:${items[2].card.dutch}`,
+			`review:${items[3].card.dutch}`,
+			`intro:${items[4].card.dutch}`,
+			`review:${items[4].card.dutch}`
+		]);
 	});
 
 	it('picks a due learning card first, then the queue, then learning cards early', () => {
 		const [a, b, c] = items;
-		expect(pickNext([a], [{ item: b, due: now - 1 }], now)).toEqual({ from: 'learning', index: 0 });
-		expect(pickNext([a], [{ item: b, due: now + 60_000 }], now)).toEqual({ from: 'queue', index: 0 });
+		const stepA = { kind: 'review' as const, item: a };
+		expect(pickNext([stepA], [{ item: b, due: now - 1 }], now)).toEqual({ from: 'learning', index: 0 });
+		expect(pickNext([stepA], [{ item: b, due: now + 60_000 }], now)).toEqual({ from: 'queue', index: 0 });
 		const learning = [
 			{ item: b, due: now + 600_000 },
 			{ item: c, due: now + 60_000 }

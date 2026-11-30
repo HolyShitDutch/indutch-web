@@ -15,26 +15,26 @@
 		pickNext,
 		perfectForms,
 		planSession,
-		sessionQueue,
+		sessionSteps,
 		verbItems,
 		type LearningCard,
-		type VerbItem
+		type VerbStep
 	} from '$lib/domain/verbs';
 	import { formatDurationMSS, t, type StringKey } from '$lib/i18n/strings';
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { verbs } from '$lib/stores/verbs.svelte';
 	import { onDestroy, onMount, tick } from 'svelte';
-	import { ChevronLeft, ClipboardList, PartyPopper, Star, Target, Timer } from 'lucide-svelte';
+	import { Check, ChevronLeft, ClipboardList, PartyPopper, RotateCcw, Star, Target, Timer } from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let meaningLang = $derived(settings.meaningLang);
 
 	type Phase = 'loading' | 'session' | 'done' | 'empty';
 	let phase = $state<Phase>('loading');
-	let queue = $state<VerbItem[]>([]);
+	let queue = $state<VerbStep[]>([]);
 	let learning = $state<LearningCard[]>([]);
-	let current = $state<VerbItem | undefined>(undefined);
+	let current = $state<VerbStep | undefined>(undefined);
 	let shown = $state(0);
 	let revealed = $state(false);
 	let extraOnly = $state(false);
@@ -53,22 +53,25 @@
 		}
 	}
 
-	let revealEl = $state<HTMLButtonElement | null>(null);
-	let ratingEls = $state<HTMLButtonElement[]>([]);
+	let primaryEl = $state<HTMLButtonElement | null>(null);
+	let rightEl = $state<HTMLButtonElement | null>(null);
 
-	let isNew = $derived(current ? !verbs.memories.get(current.card.id)?.lastReview : false);
+	let isIntro = $derived(current?.kind === 'intro');
+	let isNew = $derived(current ? !verbs.memories.get(current.item.card.id)?.lastReview : false);
+	let cardsLeft = $derived(
+		queue.filter((s) => s.kind === 'review').length +
+			learning.length +
+			(current?.kind === 'review' ? 1 : 0)
+	);
 
-	// Anki's buttons and keys.
 	const ratings: { rating: Rating; label: StringKey; key: string; style: string }[] = [
-		{ rating: RatingValue.Again, label: 'rateAgain', key: '1', style: 'bg-accent-magenta' },
-		{ rating: RatingValue.Hard, label: 'rateHard', key: '2', style: 'bg-accent-orange' },
-		{ rating: RatingValue.Good, label: 'rateGood', key: '3', style: 'bg-accent-lime' },
-		{ rating: RatingValue.Easy, label: 'rateEasy', key: '4', style: 'bg-accent-cyan' }
+		{ rating: RatingValue.Again, label: 'gotItWrong', key: '1', style: 'bg-accent-magenta' },
+		{ rating: RatingValue.Good, label: 'gotItRight', key: '2', style: 'bg-accent-lime' }
 	];
 
 	let intervals = $derived.by(() => {
-		if (!current || !revealed) return [];
-		const memory = verbs.memories.get(current.card.id) ?? createNewMemory();
+		if (!current || current.kind !== 'review' || !revealed) return [];
+		const memory = verbs.memories.get(current.item.card.id) ?? createNewMemory();
 		const now = Date.now();
 		return ratings.map((r) => formatInterval(nextInterval(memory, r.rating, now)));
 	});
@@ -82,7 +85,7 @@
 			? { due: [], fresh: [], extra: chosen }
 			: planSession(chosen, verbs.memories, (m) => retrievability(m, now), now);
 		extraOnly = !filter.mistakesOnly && plan.extra.length > 0;
-		queue = sessionQueue(plan);
+		queue = sessionSteps(plan);
 		learning = [];
 		shown = 0;
 		revealed = false;
@@ -117,27 +120,44 @@
 	}
 
 	async function showCard() {
-		if (current) void speaker.speakWord(current.card);
+		if (current) void speaker.speakWord(current.item.card);
 		await tick();
-		revealEl?.focus();
+		primaryEl?.focus();
+	}
+
+	function continueIntro() {
+		if (!current || current.kind !== 'intro') return;
+		markActive();
+		next();
+	}
+
+	function markAlreadyKnown() {
+		if (!current || current.kind !== 'intro') return;
+		const cardId = current.item.card.id;
+		markActive();
+		sessionXp += verbs.record(cardId, RatingValue.Easy);
+		reviewed++;
+		// Skip the paired review step for this verb since the learner already knows it.
+		queue = queue.filter((s) => !(s.kind === 'review' && s.item.card.id === cardId));
+		next();
 	}
 
 	async function reveal() {
-		if (revealed) return;
+		if (!current || current.kind !== 'review' || revealed) return;
 		markActive();
 		revealed = true;
 		await tick();
-		ratingEls[2]?.focus();
+		rightEl?.focus();
 	}
 
 	function rate(rating: Rating) {
-		const item = current;
-		if (!item || !revealed) return;
+		const step = current;
+		if (!step || step.kind !== 'review' || !revealed) return;
 		markActive();
-		sessionXp += verbs.record(item.card.id, rating);
+		sessionXp += verbs.record(step.item.card.id, rating);
 		reviewed++;
-		const memory = verbs.memories.get(item.card.id);
-		if (memory && comesBack(memory)) learning = [...learning, { item, due: memory.due }];
+		const memory = verbs.memories.get(step.item.card.id);
+		if (memory && comesBack(memory)) learning = [...learning, { item: step.item, due: memory.due }];
 		revealed = false;
 		next();
 	}
@@ -157,7 +177,7 @@
 			current = queue[pick.index];
 			queue = queue.filter((_, i) => i !== pick.index);
 		} else {
-			current = learning[pick.index].item;
+			current = { kind: 'review', item: learning[pick.index].item };
 			learning = learning.filter((_, i) => i !== pick.index);
 		}
 		shown++;
@@ -169,6 +189,13 @@
 		if (phase !== 'session' || !current || showConjugation) return;
 		if (!settings.keyboardShortcuts || hasModifier(e) || e.defaultPrevented) return;
 		if (isTextEntryTarget(e.target)) return;
+		if (current.kind === 'intro') {
+			if ((e.key === ' ' || e.key === 'Enter') && !isInteractiveTarget(e.target)) {
+				e.preventDefault();
+				continueIntro();
+			}
+			return;
+		}
 		if (!revealed) {
 			if ((e.key === ' ' || e.key === 'Enter') && !isInteractiveTarget(e.target)) {
 				e.preventDefault();
@@ -209,15 +236,16 @@
 			</a>
 			{#if phase === 'session'}
 				<p class="tabular-nums text-sm font-bold text-[var(--text-secondary)]">
-					{t(lang, 'cardsLeft', { n: queue.length + learning.length + 1 })}
+					{t(lang, 'cardsLeft', { n: cardsLeft })}
 				</p>
 			{/if}
 		</div>
 	</header>
 
 	{#if phase === 'session' && current}
-		{@const card = current.card}
-		{@const c = current.conjugation}
+		{@const card = current.item.card}
+		{@const c = current.item.conjugation}
+		{@const showForms = isIntro || revealed}
 		<main id="main" tabindex="-1" class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pt-6 outline-none">
 			{#if extraOnly && shown === 1}
 				<p class="rounded-2xl bg-accent-cyan/10 px-4 py-3 text-sm text-accent-cyan-text">{t(lang, 'verbsExtraNotice')}</p>
@@ -227,9 +255,9 @@
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions -->
 			<section
 				onclick={(e) => {
-					if (!isInteractiveTarget(e.target)) void reveal();
+					if (!showForms && !isInteractiveTarget(e.target)) void reveal();
 				}}
-				class="card-surface flex flex-1 flex-col items-center gap-4 rounded-3xl p-6 text-center {revealed ? '' : 'cursor-pointer'}"
+				class="card-surface flex flex-1 flex-col items-center gap-4 rounded-3xl p-6 text-center {showForms ? '' : 'cursor-pointer'}"
 			>
 				{#if isNew}
 					<span class="rounded-full bg-accent-orange/15 px-2.5 py-0.5 text-xs font-bold text-accent-orange-text">{t(lang, 'verbNew')}</span>
@@ -238,7 +266,7 @@
 				<p class="text-lg text-[var(--text-secondary)]" lang={meaningLang}>{resolveText(card.translation, meaningLang)}</p>
 				<SpeakControls {card} />
 
-				{#if revealed}
+				{#if showForms}
 					<dl class="mt-2 w-full space-y-3 border-t border-[var(--border-subtle)] pt-5 text-2xl font-bold" lang="nl">
 						<div>
 							<dt class="sr-only">{t(lang, 'pastIk')}</dt>
@@ -269,23 +297,53 @@
 			</section>
 
 			<div class="sticky bottom-0 -mx-4 border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
-				{#if revealed}
-					<div class="grid grid-cols-4 gap-2">
-						{#each ratings as r, i}
-							<button
-								bind:this={ratingEls[i]}
-								type="button"
-								onclick={() => rate(r.rating)}
-								class="flex flex-col items-center rounded-2xl py-3 font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer {r.style}"
-							>
-								<span class="text-xs font-semibold">{intervals[i]}</span>
-								<span class="text-sm">{t(lang, r.label)}</span>
-							</button>
-						{/each}
+				{#if isIntro}
+					<div class="flex flex-col gap-2.5 sm:flex-row">
+						<button
+							type="button"
+							onclick={markAlreadyKnown}
+							class="w-full rounded-2xl border border-[var(--border-strong)] py-3.5 text-sm font-bold text-[var(--text-secondary)] transition hover:border-accent-cyan hover:text-accent-cyan-text cursor-pointer sm:w-auto sm:px-5"
+						>
+							{t(lang, 'alreadyKnowVerb')}
+						</button>
+						<button
+							bind:this={primaryEl}
+							type="button"
+							onclick={continueIntro}
+							class="glow-orange w-full flex-1 rounded-2xl bg-accent-orange py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"
+						>
+							{t(lang, 'continueBtn')}
+						</button>
+					</div>
+				{:else if revealed}
+					<div class="grid grid-cols-2 gap-3">
+						<button
+							type="button"
+							onclick={() => rate(RatingValue.Again)}
+							class="flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-accent-magenta py-3.5 font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"
+						>
+							<span class="inline-flex items-center gap-1.5 text-base">
+								<RotateCcw size={16} strokeWidth={2.5} aria-hidden="true" />
+								{t(lang, 'gotItWrong')}
+							</span>
+							<span class="text-xs font-semibold tabular-nums">{intervals[0]}</span>
+						</button>
+						<button
+							bind:this={rightEl}
+							type="button"
+							onclick={() => rate(RatingValue.Good)}
+							class="flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-accent-lime py-3.5 font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"
+						>
+							<span class="inline-flex items-center gap-1.5 text-base">
+								<Check size={18} strokeWidth={2.75} aria-hidden="true" />
+								{t(lang, 'gotItRight')}
+							</span>
+							<span class="text-xs font-semibold tabular-nums">{intervals[1]}</span>
+						</button>
 					</div>
 				{:else}
 					<button
-						bind:this={revealEl}
+						bind:this={primaryEl}
 						type="button"
 						onclick={reveal}
 						class="glow-orange w-full rounded-2xl bg-accent-orange py-4 text-base font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer"

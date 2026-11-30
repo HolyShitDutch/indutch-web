@@ -188,14 +188,30 @@ export function planSession(
 	return plan;
 }
 
-/** Due and extra cards in random order, then the new ones, kept together. */
-export function sessionQueue(plan: VerbSessionPlan, rng: () => number = Math.random): VerbItem[] {
+export const INTRO_BATCH_SIZE = 2;
+
+export interface VerbStep {
+	kind: 'intro' | 'review';
+	item: VerbItem;
+}
+
+/**
+ * Builds the session steps: due and extra verbs go straight to review in random order,
+ * then new verbs are presented in pairs (two intro cards, then their two review cards).
+ */
+export function sessionSteps(plan: VerbSessionPlan, rng: () => number = Math.random): VerbStep[] {
 	const reviews = [...plan.due, ...plan.extra];
 	for (let i = reviews.length - 1; i > 0; i--) {
 		const j = Math.floor(rng() * (i + 1));
 		[reviews[i], reviews[j]] = [reviews[j], reviews[i]];
 	}
-	return [...reviews, ...plan.fresh];
+	const steps: VerbStep[] = reviews.map((item) => ({ kind: 'review', item }));
+	for (let i = 0; i < plan.fresh.length; i += INTRO_BATCH_SIZE) {
+		const batch = plan.fresh.slice(i, i + INTRO_BATCH_SIZE);
+		for (const item of batch) steps.push({ kind: 'intro', item });
+		for (const item of batch) steps.push({ kind: 'review', item });
+	}
+	return steps;
 }
 
 /** After a rating, whether the card comes back in this session (Anki's learning steps). */
@@ -211,11 +227,11 @@ export interface LearningCard {
 export type NextCard = { from: 'queue' | 'learning'; index: number } | null;
 
 /**
- * The next card, picked as Anki does: a learning card that's due, then the next card
+ * The next card, picked as Anki does: a learning card that's due, then the next step
  * in the queue. When only learning cards are left, the one due soonest comes early.
  */
 export function pickNext(
-	queue: readonly VerbItem[],
+	queue: readonly VerbStep[],
 	learning: readonly LearningCard[],
 	nowMs: number
 ): NextCard {
