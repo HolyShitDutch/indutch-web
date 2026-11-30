@@ -50,7 +50,10 @@ const en = {
 	faqTitle: 'Questions',
 	faqNameQ: 'So why did you pick such a lame name?',
 	faqNameA:
-		'Our original name was much punchier — and a guaranteed App Store and Google Play rejection. You can probably guess what it was. We kept the turkey and the Dutch rave energy anyway.',
+		'Our original name was much punchier — and a guaranteed App Store and Google Play rejection. You can probably guess what it was. We kept the Dutch rave energy anyway.',
+	faqTurkeyQ: 'And why a turkey?',
+	faqTurkeyA:
+		'Because "InDutch" sounds like indyk — the Polish word for turkey. Also, every language app apparently needs a bird, and the green owl was taken.',
 	faqDiffQ: 'How is this different from the green owl?',
 	faqDiffA:
 		'No hearts, no ads, and no leagues nagging you at midnight. Just FSRS-6 spaced repetition, full conjugation tables, irregular-verb drills, and native audio you can slow down to 0.6×.',
@@ -311,7 +314,10 @@ const zhHant: Record<StringKey, string> = {
 	faqTitle: '常見問題',
 	faqNameQ: '為什麼取了這麼無聊的名字？',
 	faqNameA:
-		'原本的名字霸氣多了，但也保證會被 App Store 和 Google Play 直接退件。你大概猜得到原本叫什麼——不過這隻火雞和荷蘭電音派對風我們都留著了。',
+		'原本的名字霸氣多了，但也保證會被 App Store 和 Google Play 直接退件。你大概猜得到原本叫什麼——不過荷蘭電音派對風我們還是留著了。',
+	faqTurkeyQ: '那為什麼吉祥物是隻火雞？',
+	faqTurkeyA:
+		'因為「InDutch」唸起來很像波蘭文的火雞「indyk」。而且每個語言 App 似乎都得配一隻鳥，綠色貓頭鷹已經被用走了。',
 	faqDiffQ: '跟那隻綠色貓頭鷹有什麼不同？',
 	faqDiffA:
 		'沒有愛心限制、沒有廣告，也不會半夜催你衝排行榜。只有真正的 FSRS-6 間隔重複、完整動詞變化表、不規則動詞練習，以及可調 0.6 倍速的母語語音。',

@@ -319,6 +319,12 @@
 					</dd>
 				</div>
 				<div class="card-surface rounded-3xl p-6">
+					<dt class="text-lg font-extrabold">{t(lang, 'faqTurkeyQ')}</dt>
+					<dd class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+						{t(lang, 'faqTurkeyA')}
+					</dd>
+				</div>
+				<div class="card-surface rounded-3xl p-6">
 					<dt class="text-lg font-extrabold">{t(lang, 'faqDiffQ')}</dt>
 					<dd class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
 						{t(lang, 'faqDiffA')}
