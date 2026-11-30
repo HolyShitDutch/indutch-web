@@ -78,6 +78,7 @@
 
 	function tapPoolTile(idx: number) {
 		if (tileGrade !== null || placedIndices.includes(idx)) return;
+		const word = tilePool[idx];
 		placedIndices = [...placedIndices, idx];
 		if (placedIndices.length === tilePool.length) {
 			const placedWords = placedIndices.map((i) => tilePool[i]);
@@ -86,6 +87,7 @@
 			speakDemo('We hebben een serieus probleem.', false);
 			void focusIn('[data-demo-replay]');
 		} else {
+			void speaker.speakClip(`/audio/tiles/${word}.mp3`, word, false);
 			// The tapped tile is now disabled: keep focus on the next free tile (WCAG 2.4.3).
 			for (let s = 1; s < tilePool.length; s++) {
 				const next = (idx + s) % tilePool.length;
