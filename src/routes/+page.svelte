@@ -266,6 +266,12 @@
 	</main>
 
 	<footer class="border-t border-[var(--border-subtle)] py-8 text-center text-sm text-[var(--text-muted)]">
-		<p>© {new Date().getFullYear()} InDutch · indutch.app</p>
+		<p class="flex items-center justify-center gap-3">
+			<span>© {new Date().getFullYear()} InDutch · indutch.app</span>
+			<span aria-hidden="true">·</span>
+			<a href="/privacy" class="underline hover:text-[var(--text-primary)]">
+				{lang === 'zh-Hant' ? '隱私權政策' : 'Privacy'}
+			</a>
+		</p>
 	</footer>
 </div>
