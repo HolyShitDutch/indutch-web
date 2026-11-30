@@ -54,7 +54,7 @@
 	let tileGrade = $state<'correct' | 'almost' | 'wrong' | null>(null);
 
 	const demoClips: Record<string, string> = {
-		'het ravefeest': '/audio/demo-ravefeest.mp3',
+		'het ravefeest': '/audio/demo-ravefeest.mp3?v=2',
 		'het broodje kaas': '/audio/demo-broodje-kaas.mp3',
 		'We hebben een serieus probleem.': '/audio/demo-serieus-probleem.mp3'
 	};
