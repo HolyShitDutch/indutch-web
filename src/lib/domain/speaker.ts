@@ -158,6 +158,17 @@ export class WebSpeaker {
 		return this.speakTts(card.example.dutch, slow, gen);
 	}
 
+	async speakClip(url: string, fallbackText: string, slow = false): Promise<number> {
+		this.stop();
+		const gen = this.generation;
+		if (typeof Audio !== 'undefined') {
+			const ms = await this.playUrl(url, slow, gen);
+			if (ms !== null) return ms;
+		}
+		if (gen !== this.generation) return 0;
+		return this.speakTts(fallbackText, slow, gen);
+	}
+
 	speakTextFallback(text: string, slow = false): Promise<number> {
 		this.stop();
 		const gen = this.generation;

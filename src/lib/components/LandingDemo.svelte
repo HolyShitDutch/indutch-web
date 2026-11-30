@@ -53,8 +53,19 @@
 	let placedIndices = $state<number[]>([]);
 	let tileGrade = $state<'correct' | 'almost' | 'wrong' | null>(null);
 
+	const demoClips: Record<string, string> = {
+		'het ravefeest': '/audio/demo-ravefeest.mp3',
+		'het broodje kaas': '/audio/demo-broodje-kaas.mp3',
+		'We hebben een serieus probleem.': '/audio/demo-serieus-probleem.mp3'
+	};
+
 	function speakDemo(text: string, slow = false) {
-		void speaker.speakTextFallback(text, slow);
+		const url = demoClips[text];
+		if (url) {
+			void speaker.speakClip(url, text, slow);
+		} else {
+			void speaker.speakTextFallback(text, slow);
+		}
 	}
 
 	function pickMc(opt: string) {
@@ -62,7 +73,7 @@
 		mcPicked = opt;
 		void focusIn('[data-demo-next]');
 		speaker.playChime(opt === mcAnswer ? 'correct' : 'wrong');
-		void speaker.speakTextFallback('het broodje kaas', false);
+		speakDemo('het broodje kaas', false);
 	}
 
 	function tapPoolTile(idx: number) {
@@ -72,7 +83,7 @@
 			const placedWords = placedIndices.map((i) => tilePool[i]);
 			tileGrade = gradeSentenceTiles(placedWords, tileSolution);
 			speaker.playChime(tileGrade === 'wrong' ? 'wrong' : 'correct');
-			void speaker.speakTextFallback('We hebben een serieus probleem.', false);
+			speakDemo('We hebben een serieus probleem.', false);
 			void focusIn('[data-demo-replay]');
 		} else {
 			// The tapped tile is now disabled: keep focus on the next free tile (WCAG 2.4.3).
