@@ -57,7 +57,10 @@ const ROWS: Record<string, string> = {
 	'zich scheren':
 		'scheer me|scheert je|scheert zich|scheren ons|scheren je|scheren zich|schoor me|schoren ons|hebben|zich geschoren',
 	beginnen: 'begin|begint|begint|beginnen|beginnen|beginnen|begon|begonnen|zijn|begonnen',
-	zwemmen: 'zwem|zwemt|zwemt|zwemmen|zwemmen|zwemmen|zwom|zwommen|hebben/zijn|gezwommen'
+	zwemmen: 'zwem|zwemt|zwemt|zwemmen|zwemmen|zwemmen|zwom|zwommen|hebben/zijn|gezwommen',
+	skiën: 'ski|skiet|skiet|skiën|skiën|skiën|skiede|skieden|hebben/zijn|geskied',
+	genezen: 'genees|geneest|geneest|genezen|genezen|genezen|genas|genazen|hebben/zijn|genezen',
+	geven: 'geef|geeft|geeft|geven|geven|geven|gaf|gaven|hebben|gegeven'
 };
 
 function card(dutch: string, level: Card['level'] = 'A1'): Card {
@@ -96,6 +99,11 @@ describe('isIrregular', () => {
 		}
 	});
 
+	it('passes a weak verb on -ën', () => {
+		const c = card('skiën');
+		expect(isIrregular(c, c.conjugation!)).toBe(false);
+	});
+
 	it('leaves regular verbs out of verbItems', () => {
 		expect(verbItems([deck(['koken', 'lezen', 'douchen'])]).map((i) => i.card.dutch)).toEqual(['lezen']);
 	});
@@ -108,6 +116,14 @@ describe('vowel patterns', () => {
 		expect(stemVowel('drinken')).toBe('i');
 		expect(stemVowel('gegaan')).toBe('aa');
 		expect(stemVowel('las')).toBe('a');
+	});
+
+	it('reads -n after a vowel and a weak past', () => {
+		expect(stemVowel('doen')).toBe('oe');
+		expect(stemVowel('zien')).toBe('ie');
+		expect(stemVowel('verdween')).toBe('ee');
+		expect(stemVowel('bakte')).toBe('a');
+		expect(stemVowel('laadde')).toBe('aa');
 	});
 
 	it('finds the textbook groups', () => {
@@ -141,6 +157,13 @@ describe('regularized forms', () => {
 		const v = card('verkopen');
 		expect(regularized(v, v.conjugation!).participle).toBe('verkoopt');
 	});
+
+	it("doesn't take a verb's own ge- for the prefix", () => {
+		const g = card('genezen');
+		expect(regularized(g, g.conjugation!).participle).toBe('geneesd');
+		const v = card('geven');
+		expect(regularized(v, v.conjugation!).participle).toBe('gegeefd');
+	});
 });
 
 describe('sentence frames', () => {
@@ -171,6 +194,13 @@ describe('sentence frames', () => {
 		const p = choosePerfect(item('schrijven'), fixedRng);
 		expect(p.type === 'choosePerfect' && p.options).toHaveLength(3);
 		expect(p.type === 'choosePerfect' && p.options).toContain('geschrijfd');
+	});
+
+	it("gives a mixed verb's weak past no made-up options", () => {
+		const p = choosePerfect(item('bakken'), fixedRng);
+		expect(p.type === 'choosePerfect' && p.options).not.toContain('gebakteen');
+		const session = buildVerbSession({ due: [], fresh: [item('bakken')], extra: [] }, () => null, fixedRng);
+		expect(session.map((e) => e.kind.type)).not.toContain('choosePast');
 	});
 
 	it('skips the auxiliary question for a verb that takes either', () => {

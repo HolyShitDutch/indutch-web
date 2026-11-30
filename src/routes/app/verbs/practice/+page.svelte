@@ -87,11 +87,13 @@
 		partsGrade = null;
 	}
 
-	// Time counts while answering, but a long pause isn't study time.
+	// Time counts while answering, but a long pause isn't study time. It's sent as it
+	// accrues, as in lessons: a closed tab never runs onDestroy.
 	function markActive() {
 		const now = Date.now();
 		unsentSeconds += Math.min(now - lastActiveMs, 60_000) / 1000;
 		lastActiveMs = now;
+		flushStudyTime();
 	}
 
 	function flushStudyTime() {

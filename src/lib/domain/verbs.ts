@@ -59,6 +59,9 @@ export function participleIndex(card: Pick<Card, 'dutch'>, participle: string): 
 export function isIrregular(card: Pick<Card, 'dutch'>, c: Conjugation): boolean {
 	const ik = finiteVerb(c.present.ik);
 	const stems = ik.endsWith('e') ? [ik, ik.slice(0, -1)] : [ik];
+	// skiën: ik ski, past skiede.
+	const wij = finiteVerb(c.present.wij);
+	if (wij.endsWith('ën')) stems.push(`${wij.slice(0, -2)}e`);
 	const past = finiteVerb(c.pastSingular);
 	const weakPast = stems.some((s) => past === `${s}te` || past === `${s}de`);
 	if (!weakPast) return true;
@@ -76,11 +79,15 @@ const VOWELS = /(ij|[aeiouy]+)/g;
 export function stemVowel(form: string): string {
 	let stem = form.toLowerCase();
 	let open = false;
-	if (stem.endsWith('en')) {
+	if (/[^aeiouy]en$/.test(stem)) {
 		stem = stem.slice(0, -2);
 		open = true;
 	} else if (/[aeiou]n$/.test(stem) && stem.length > 2) {
+		// doen, zien, verdween: the -n follows the vowel itself.
 		stem = stem.slice(0, -1);
+	} else if (/[^aeiouy][td]e$/.test(stem)) {
+		// A weak past (bakte, laadde): the vowel is the stem's, not the ending's.
+		stem = stem.slice(0, -2);
 	}
 	const matches = [...stem.matchAll(VOWELS)];
 	const last = matches[matches.length - 1];
@@ -145,7 +152,12 @@ export function participleParts(card: Pick<Card, 'dutch'>, c: Conjugation): Part
 	const particle = finiteRest(c.present.ik)
 		.split(' ')
 		.find((w) => w.length > 0 && word.startsWith(w)) ?? '';
-	const prefix = word.slice(particle.length).startsWith('ge') ? `${particle}ge` : particle;
+	// A ge- that belongs to the verb itself (genezen, genoten, zich gedragen) isn't the prefix;
+	// gegeven still has one.
+	const rest = word.slice(particle.length);
+	const infinitive = finiteVerb(c.present.wij);
+	const hasGe = rest.startsWith('ge') && (!infinitive.startsWith('ge') || rest.startsWith('gege'));
+	const prefix = hasGe ? `${particle}ge` : particle;
 	return { words: parts, index, word, prefix };
 }
 
@@ -238,7 +250,9 @@ export function choosePerfect(item: VerbItem, rng: () => number): VerbExerciseKi
 	// The other usual mix-ups: ge- plus the infinitive ("geschrijven") or the past ("gelasen").
 	const infinitive = finiteVerb(c.present.wij);
 	const past = finiteVerb(c.pastSingular);
-	const wrong = [reg.participle, `${p.prefix}${infinitive}`, `${p.prefix}${past}en`];
+	const wrong = [reg.participle, `${p.prefix}${infinitive}`];
+	// Not for a weak past (bakte): "gebakteen" is no one's mistake.
+	if (!hasWeakPast(item)) wrong.push(`${p.prefix}${past}en`);
 	return {
 		type: 'choosePerfect',
 		before: ['Hij', perfectAuxiliary(c)[0], ...p.words.slice(0, p.index)].join(' '),
@@ -279,8 +293,15 @@ export function sentenceText(kind: SentenceKind, fill = '___'): string {
 	return before + fill + after;
 }
 
+/** A mixed verb (bakken, lachen) whose past is the regular one; only its participle isn't. */
+function hasWeakPast(item: VerbItem): boolean {
+	return finiteVerb(item.conjugation.pastSingular) === regularized(item.card, item.conjugation).pastSingular;
+}
+
 function quizKind(item: VerbItem, pick: number, rng: () => number): VerbExerciseKind {
-	if (pick === 0) return choosePast(item, rng() < 0.5, rng);
+	// A weak past would leave only "bakte or bakten?" to choose from.
+	if (pick === 0 && !hasWeakPast(item)) return choosePast(item, rng() < 0.5, rng);
+	if (pick === 0) return chooseAux(item, rng) ?? choosePerfect(item, rng);
 	if (pick === 1) return choosePerfect(item, rng);
 	return chooseAux(item, rng) ?? choosePerfect(item, rng);
 }

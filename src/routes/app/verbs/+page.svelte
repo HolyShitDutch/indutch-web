@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ConjugationModal from '$lib/components/ConjugationModal.svelte';
-	import { resolveText, type Level } from '$lib/domain/types';
+	import { parseLevel, resolveText, type Level } from '$lib/domain/types';
 	import {
 		filterVerbs,
 		levelsOf,
@@ -47,7 +47,7 @@
 
 	const byLevel = $derived(
 		levels
-			.map((level) => ({ level, items: shown.filter((i) => i.card.level === level) }))
+			.map((level) => ({ level, items: shown.filter((i) => parseLevel(i.card.level) === level) }))
 			.filter((g) => g.items.length > 0)
 	);
 

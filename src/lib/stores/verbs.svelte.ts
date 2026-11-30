@@ -58,7 +58,10 @@ class VerbStore {
 			reviewedAt: new Date().toISOString(),
 			deviceId: app.deviceId
 		};
-		this.events = [...this.events, event];
+		// Another tab may have saved answers since this one loaded: keep them.
+		const stored = browser && this.key ? load(this.key) : [];
+		const storedIds = new Set(stored.map((e) => e.id));
+		this.events = [...stored, ...this.events.filter((e) => !storedIds.has(e.id)), event];
 		if (browser && this.key) {
 			try {
 				localStorage.setItem(this.key, JSON.stringify(this.events));
