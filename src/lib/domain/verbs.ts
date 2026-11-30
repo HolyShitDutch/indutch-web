@@ -105,17 +105,27 @@ export function vowelPattern(card: Pick<Card, 'dutch'>, c: Conjugation): string 
 
 export function verbItems(decks: readonly Deck[]): VerbItem[] {
 	const seen = new Set<string>();
-	const items: VerbItem[] = [];
+	const all: VerbItem[] = [];
+	const standalone = new Set<string>();
 	for (const deck of decks) {
 		for (const card of deck.cards) {
 			const c = card.conjugation;
 			if (!c || seen.has(card.id)) continue;
 			seen.add(card.id);
 			if (!isIrregular(card, c)) continue;
-			items.push({ card, conjugation: c, pattern: vowelPattern(card, c) });
+			if (!/\s/.test(card.dutch.trim())) {
+				standalone.add(card.dutch.trim().toLowerCase());
+			}
+			all.push({ card, conjugation: c, pattern: vowelPattern(card, c) });
 		}
 	}
-	return items;
+	// Drop multi-word phrases (e.g. "honger hebben", "het eens zijn") when their base
+	// verb ("hebben", "zijn") is already in the list as a standalone irregular verb.
+	return all.filter((item) => {
+		if (!/\s/.test(item.card.dutch.trim())) return true;
+		const base = finiteVerb(item.conjugation.present.wij).toLowerCase();
+		return !standalone.has(base);
+	});
 }
 
 /** "heeft gelezen", "is opgestaan"; both for a verb that takes either. */

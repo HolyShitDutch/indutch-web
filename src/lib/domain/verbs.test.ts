@@ -47,6 +47,7 @@ const ROWS: Record<string, string> = {
 	bakken: 'bak|bakt|bakt|bakken|bakken|bakken|bakte|bakten|hebben|gebakken',
 	kopen: 'koop|koopt|koopt|kopen|kopen|kopen|kocht|kochten|hebben|gekocht',
 	verkopen: 'verkoop|verkoopt|verkoopt|verkopen|verkopen|verkopen|verkocht|verkochten|hebben|verkocht',
+	hebben: 'heb|hebt|heeft|hebben|hebben|hebben|had|hadden|hebben|gehad',
 	'honger hebben':
 		'heb honger|hebt honger|heeft honger|hebben honger|hebben honger|hebben honger|had honger|hadden honger|hebben|honger gehad',
 	'houden van':
@@ -99,6 +100,12 @@ describe('isIrregular', () => {
 
 	it('leaves regular verbs out of verbItems', () => {
 		expect(verbItems([deck(['koken', 'lezen', 'douchen'])]).map((i) => i.card.dutch)).toEqual(['lezen']);
+	});
+
+	it('drops multi-word phrases when their base verb is already in the list, keeping ones without a standalone base', () => {
+		expect(
+			verbItems([deck(['hebben', 'honger hebben', 'houden van'])]).map((i) => i.card.dutch)
+		).toEqual(['hebben', 'houden van']);
 	});
 });
 
