@@ -12,11 +12,12 @@
 		formatInterval,
 		nextInterval,
 		parseVerbFilter,
+		pickNext,
 		perfectForms,
 		planSession,
-		REQUEUE_GAP,
 		sessionQueue,
 		verbItems,
+		type LearningCard,
 		type VerbItem
 	} from '$lib/domain/verbs';
 	import { formatDurationMSS, t, type StringKey } from '$lib/i18n/strings';
@@ -32,7 +33,9 @@
 	type Phase = 'loading' | 'session' | 'done' | 'empty';
 	let phase = $state<Phase>('loading');
 	let queue = $state<VerbItem[]>([]);
-	let index = $state(0);
+	let learning = $state<LearningCard[]>([]);
+	let current = $state<VerbItem | undefined>(undefined);
+	let shown = $state(0);
 	let revealed = $state(false);
 	let extraOnly = $state(false);
 	let showConjugation = $state(false);
@@ -41,11 +44,11 @@
 	let reviewed = $state(0);
 	let startMs = $state(Date.now());
 	let lastActiveMs = Date.now();
+	let unsentSeconds = 0;
 
 	let revealEl = $state<HTMLButtonElement | null>(null);
 	let ratingEls = $state<HTMLButtonElement[]>([]);
 
-	let current = $derived<VerbItem | undefined>(queue[index]);
 	let isNew = $derived(current ? !verbs.memories.get(current.card.id)?.lastReview : false);
 
 	// Anki's buttons and keys.
@@ -73,23 +76,36 @@
 			: planSession(chosen, verbs.memories, (m) => retrievability(m, now), now);
 		extraOnly = !filter.mistakesOnly && plan.extra.length > 0;
 		queue = sessionQueue(plan);
-		index = 0;
+		learning = [];
+		shown = 0;
 		revealed = false;
 		sessionXp = 0;
 		reviewed = 0;
 		startMs = Date.now();
 		lastActiveMs = startMs;
-		phase = queue.length > 0 ? 'session' : 'empty';
-		void showCard();
+		if (queue.length === 0) {
+			phase = 'empty';
+			return;
+		}
+		phase = 'session';
+		next();
 	}
 
 	// Time counts while studying, but a long pause isn't study time. It's sent as it
 	// accrues: a closed tab never runs onDestroy.
 	function markActive() {
 		const now = Date.now();
-		const seconds = Math.min(now - lastActiveMs, 60_000) / 1000;
+		unsentSeconds += Math.min(now - lastActiveMs, 60_000) / 1000;
 		lastActiveMs = now;
-		if (seconds >= 1) void app.addStudyTime(seconds);
+		flushStudyTime();
+	}
+
+	// Whole seconds only; the remainder waits for the next flush instead of being lost.
+	function flushStudyTime() {
+		const seconds = Math.floor(unsentSeconds);
+		if (seconds <= 0) return;
+		unsentSeconds -= seconds;
+		void app.addStudyTime(seconds);
 	}
 
 	async function showCard() {
@@ -113,18 +129,28 @@
 		sessionXp += verbs.record(item.card.id, rating);
 		reviewed++;
 		const memory = verbs.memories.get(item.card.id);
-		if (memory && comesBack(memory)) {
-			const at = Math.min(index + 1 + REQUEUE_GAP, queue.length);
-			queue = [...queue.slice(0, at), item, ...queue.slice(at)];
-		}
+		if (memory && comesBack(memory)) learning = [...learning, { item, due: memory.due }];
 		revealed = false;
-		if (index + 1 >= queue.length) {
+		next();
+	}
+
+	function next() {
+		const pick = pickNext(queue, learning, Date.now());
+		if (!pick) {
+			current = undefined;
 			speaker.stop();
 			speaker.playChime('complete');
 			phase = 'done';
 			return;
 		}
-		index++;
+		if (pick.from === 'queue') {
+			current = queue[pick.index];
+			queue = queue.filter((_, i) => i !== pick.index);
+		} else {
+			current = learning[pick.index].item;
+			learning = learning.filter((_, i) => i !== pick.index);
+		}
+		shown++;
 		void showCard();
 	}
 
@@ -148,7 +174,8 @@
 
 	onMount(start);
 	onDestroy(() => {
-		markActive();
+		// Only a card in progress counts: time on the done or empty screen isn't study.
+		if (phase === 'session') markActive();
 		speaker.stop();
 	});
 </script>
@@ -171,7 +198,7 @@
 			</a>
 			{#if phase === 'session'}
 				<p class="tabular-nums text-sm font-bold text-[var(--text-secondary)]">
-					{t(lang, 'cardsLeft', { n: queue.length - index })}
+					{t(lang, 'cardsLeft', { n: queue.length + learning.length + 1 })}
 				</p>
 			{/if}
 		</div>
@@ -181,7 +208,7 @@
 		{@const card = current.card}
 		{@const c = current.conjugation}
 		<main id="main" class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6 outline-none">
-			{#if extraOnly && index === 0}
+			{#if extraOnly && shown === 1}
 				<p class="rounded-2xl bg-accent-cyan/10 px-4 py-3 text-sm text-accent-cyan-text">{t(lang, 'verbsExtraNotice')}</p>
 			{/if}
 

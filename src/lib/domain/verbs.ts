@@ -129,8 +129,6 @@ export function perfectForms(c: Conjugation): string[] {
 export const MAX_DUE = 20;
 export const MAX_NEW = 5;
 export const MAX_EXTRA = 10;
-/** A card still in its learning steps comes back after this many others. */
-export const REQUEUE_GAP = 3;
 
 export interface VerbSessionPlan {
 	due: VerbItem[];
@@ -205,6 +203,32 @@ export function comesBack(memory: Memory): boolean {
 	return memory.state !== 'review';
 }
 
+export interface LearningCard {
+	item: VerbItem;
+	due: number;
+}
+
+export type NextCard = { from: 'queue' | 'learning'; index: number } | null;
+
+/**
+ * The next card, picked as Anki does: a learning card that's due, then the next card
+ * in the queue. When only learning cards are left, the one due soonest comes early.
+ */
+export function pickNext(
+	queue: readonly VerbItem[],
+	learning: readonly LearningCard[],
+	nowMs: number
+): NextCard {
+	let soonest = -1;
+	for (let i = 0; i < learning.length; i++) {
+		if (soonest === -1 || learning[i].due < learning[soonest].due) soonest = i;
+	}
+	if (soonest !== -1 && learning[soonest].due <= nowMs) return { from: 'learning', index: soonest };
+	if (queue.length > 0) return { from: 'queue', index: 0 };
+	if (soonest !== -1) return { from: 'learning', index: soonest };
+	return null;
+}
+
 /** How long until a card rated `rating` now is due again: what the rating buttons show. */
 export function nextInterval(memory: Memory, rating: Rating, nowMs: number): number {
 	return review(memory, rating, nowMs).due - nowMs;
@@ -212,13 +236,15 @@ export function nextInterval(memory: Memory, rating: Rating, nowMs: number): num
 
 /** "1m", "10m", "3d", "2mo", "1.5y", as Anki shows intervals. */
 export function formatInterval(ms: number): string {
-	const minutes = ms / 60_000;
-	if (minutes < 60) return `${Math.max(1, Math.round(minutes))}m`;
-	const hours = minutes / 60;
-	if (hours < 24) return `${Math.round(hours)}h`;
-	const days = hours / 24;
-	if (days < 30) return `${Math.round(days)}d`;
-	if (days < 365) return `${Math.round(days / 30)}mo`;
+	// Each unit is compared after rounding, so 59.6 minutes is "1h", not "60m".
+	const minutes = Math.max(1, Math.round(ms / 60_000));
+	if (minutes < 60) return `${minutes}m`;
+	const hours = Math.round(ms / 3_600_000);
+	if (hours < 24) return `${hours}h`;
+	const days = Math.round(ms / 86_400_000);
+	if (days < 30) return `${days}d`;
+	const months = Math.round(days / 30);
+	if (months < 12) return `${months}mo`;
 	const years = Math.round((days / 365) * 10) / 10;
 	return `${years}y`;
 }

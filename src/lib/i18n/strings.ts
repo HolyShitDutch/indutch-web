@@ -115,7 +115,7 @@ const en = {
 	rateGood: 'Good',
 	rateEasy: 'Easy',
 	cardsLeft: '{n} left',
-	reviewedCount: '{n} cards',
+	reviewedCount: '{n} reviewed',
 	verbsExtraNotice: 'Nothing is due. These are the verbs you are most likely to forget.',
 	verbsHomeLabel: '{d} due · {n} to learn',
 	// Word list & Flashcards
@@ -356,7 +356,7 @@ const zhHant: Record<StringKey, string> = {
 	rateGood: '良好',
 	rateEasy: '簡單',
 	cardsLeft: '剩 {n} 張',
-	reviewedCount: '{n} 張卡片',
+	reviewedCount: '已複習 {n} 張',
 	verbsExtraNotice: '目前沒有待複習的動詞，以下是你最容易忘記的。',
 	verbsHomeLabel: '{d} 個待複習 · {n} 個待學',
 	// Word list & Flashcards

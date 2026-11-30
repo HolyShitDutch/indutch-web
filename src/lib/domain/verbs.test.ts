@@ -11,6 +11,7 @@ import {
 	newVerbs,
 	nextInterval,
 	parseVerbFilter,
+	pickNext,
 	perfectForms,
 	planSession,
 	sessionQueue,
@@ -180,6 +181,18 @@ describe('sessions', () => {
 		expect(new Set(queue.slice(0, 3))).toEqual(new Set(items.slice(0, 3)));
 	});
 
+	it('picks a due learning card first, then the queue, then learning cards early', () => {
+		const [a, b, c] = items;
+		expect(pickNext([a], [{ item: b, due: now - 1 }], now)).toEqual({ from: 'learning', index: 0 });
+		expect(pickNext([a], [{ item: b, due: now + 60_000 }], now)).toEqual({ from: 'queue', index: 0 });
+		const learning = [
+			{ item: b, due: now + 600_000 },
+			{ item: c, due: now + 60_000 }
+		];
+		expect(pickNext([], learning, now)).toEqual({ from: 'learning', index: 1 });
+		expect(pickNext([], [], now)).toBeNull();
+	});
+
 	it('brings a card back in the session until it leaves the learning steps', () => {
 		expect(comesBack(createNewMemory())).toBe(true);
 		expect(comesBack(memory(now + day, 5))).toBe(false);
@@ -202,6 +215,13 @@ describe('rating buttons', () => {
 		expect(formatInterval(4 * 86_400_000)).toBe('4d');
 		expect(formatInterval(65 * 86_400_000)).toBe('2mo');
 		expect(formatInterval(548 * 86_400_000)).toBe('1.5y');
+	});
+
+	it('moves up a unit when rounding reaches the next one', () => {
+		expect(formatInterval(59.6 * 60_000)).toBe('1h');
+		expect(formatInterval(23.6 * 3_600_000)).toBe('1d');
+		expect(formatInterval(29.6 * 86_400_000)).toBe('1mo');
+		expect(formatInterval(359 * 86_400_000)).toBe('1y');
 	});
 });
 
