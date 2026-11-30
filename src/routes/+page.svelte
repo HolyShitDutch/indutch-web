@@ -3,7 +3,15 @@
 	import type { Language } from '$lib/domain/types';
 	import { t } from '$lib/i18n/strings';
 	import { settings } from '$lib/stores/settings.svelte';
-	import { ArrowRight, Brain, Headphones, KeyRound, Library } from 'lucide-svelte';
+	import {
+		ArrowRight,
+		Brain,
+		ClipboardList,
+		Headphones,
+		KeyRound,
+		Library,
+		WifiOff
+	} from 'lucide-svelte';
 
 	let lang = $state<Language>('en');
 
@@ -134,6 +142,14 @@
 					</a>
 				</div>
 
+				<ul class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-[#D6CEEC]">
+					<li>{t(lang, 'statCards')}</li>
+					<li aria-hidden="true" class="hidden text-white/30 sm:inline">·</li>
+					<li>{t(lang, 'statVerbs')}</li>
+					<li aria-hidden="true" class="hidden text-white/30 sm:inline">·</li>
+					<li>{t(lang, 'statFree')}</li>
+				</ul>
+
 				<!-- App Store & Google Play badges -->
 				<div class="mt-10 flex flex-col items-center">
 					<p class="mb-2.5 text-xs font-bold tracking-wider text-[#C7BCE6] uppercase">
@@ -208,7 +224,7 @@
 				{t(lang, 'featuresTitle')}
 			</h2>
 
-			<div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+			<div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 				<div class="card-surface rounded-3xl p-6">
 					<div
 						class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-orange/15 text-accent-orange-text"
@@ -240,6 +256,19 @@
 						class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-magenta/15 text-accent-magenta-text"
 						aria-hidden="true"
 					>
+						<ClipboardList size={24} strokeWidth={2.25} aria-hidden="true" />
+					</div>
+					<h3 class="text-lg font-extrabold">{t(lang, 'featureVerbsTitle')}</h3>
+					<p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+						{t(lang, 'featureVerbsBody')}
+					</p>
+				</div>
+
+				<div class="card-surface rounded-3xl p-6">
+					<div
+						class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-lime/15 text-accent-lime-text"
+						aria-hidden="true"
+					>
 						<Library size={24} strokeWidth={2.25} aria-hidden="true" />
 					</div>
 					<h3 class="text-lg font-extrabold">{t(lang, 'featureCefrTitle')}</h3>
@@ -250,7 +279,20 @@
 
 				<div class="card-surface rounded-3xl p-6">
 					<div
-						class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-lime/15 text-accent-lime-text"
+						class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-cyan/15 text-accent-cyan-text"
+						aria-hidden="true"
+					>
+						<WifiOff size={24} strokeWidth={2.25} aria-hidden="true" />
+					</div>
+					<h3 class="text-lg font-extrabold">{t(lang, 'featureOfflineTitle')}</h3>
+					<p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+						{t(lang, 'featureOfflineBody')}
+					</p>
+				</div>
+
+				<div class="card-surface rounded-3xl p-6">
+					<div
+						class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-orange/15 text-accent-orange-text"
 						aria-hidden="true"
 					>
 						<KeyRound size={24} strokeWidth={2.25} aria-hidden="true" />
@@ -259,6 +301,72 @@
 					<p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
 						{t(lang, 'featureSyncBody')}
 					</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- FAQ -->
+		<section class="mx-auto mt-24 max-w-3xl">
+			<h2 class="text-center text-3xl font-black tracking-tight sm:text-4xl">
+				{t(lang, 'faqTitle')}
+			</h2>
+
+			<dl class="mt-10 space-y-4">
+				<div class="card-surface rounded-3xl p-6">
+					<dt class="text-lg font-extrabold">{t(lang, 'faqNameQ')}</dt>
+					<dd class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+						{t(lang, 'faqNameA')}
+					</dd>
+				</div>
+				<div class="card-surface rounded-3xl p-6">
+					<dt class="text-lg font-extrabold">{t(lang, 'faqDiffQ')}</dt>
+					<dd class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+						{t(lang, 'faqDiffA')}
+					</dd>
+				</div>
+				<div class="card-surface rounded-3xl p-6">
+					<dt class="text-lg font-extrabold">{t(lang, 'faqAccountQ')}</dt>
+					<dd class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+						{t(lang, 'faqAccountA')}
+					</dd>
+				</div>
+				<div class="card-surface rounded-3xl p-6">
+					<dt class="text-lg font-extrabold">{t(lang, 'faqFreeQ')}</dt>
+					<dd class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+						{t(lang, 'faqFreeA')}
+					</dd>
+				</div>
+			</dl>
+		</section>
+
+		<!-- Bottom CTA -->
+		<section class="mx-auto mt-24 max-w-3xl">
+			<div class="card-surface flex flex-col items-center rounded-3xl p-8 text-center sm:p-12">
+				<img
+					src="/indutch-turkey-mark.svg"
+					alt=""
+					class="mb-4 h-16 w-16 rounded-2xl bg-[var(--bg-subtle)] p-1.5"
+				/>
+				<h2 class="text-2xl font-black tracking-tight sm:text-3xl">
+					{t(lang, 'ctaTitle')}
+				</h2>
+				<p class="mt-2 max-w-md text-sm text-[var(--text-secondary)] sm:text-base">
+					{t(lang, 'ctaBody')}
+				</p>
+				<div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+					<a
+						href="/sign-up"
+						class="glow-orange inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-accent-orange to-accent-magenta px-7 py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110"
+					>
+						{t(lang, 'startLearning')}
+						<ArrowRight size={18} strokeWidth={2.75} class="ml-2" aria-hidden="true" />
+					</a>
+					<a
+						href="/sign-in"
+						class="inline-flex items-center justify-center rounded-2xl border border-[var(--border-strong)] px-6 py-3.5 text-base font-bold transition hover:border-accent-orange"
+					>
+						{t(lang, 'signIn')}
+					</a>
 				</div>
 			</div>
 		</section>
