@@ -257,7 +257,7 @@
 				onclick={(e) => {
 					if (!showForms && !isInteractiveTarget(e.target)) void reveal();
 				}}
-				class="card-surface flex flex-1 flex-col items-center gap-4 rounded-3xl p-6 text-center {showForms ? '' : 'cursor-pointer'}"
+				class="card-surface flex min-h-64 flex-col items-center gap-4 rounded-3xl p-6 text-center {showForms ? '' : 'cursor-pointer'}"
 			>
 				{#if isNew}
 					<span class="rounded-full bg-accent-orange/15 px-2.5 py-0.5 text-xs font-bold text-accent-orange-text">{t(lang, 'verbNew')}</span>
@@ -296,7 +296,7 @@
 				{/if}
 			</section>
 
-			<div class="sticky bottom-0 -mx-4 border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
+			<div class="sticky bottom-0 -mx-4 bg-[var(--bg-page)]/95 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:mx-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:backdrop-blur-none">
 				{#if isIntro}
 					<div class="flex flex-col gap-2.5 sm:flex-row">
 						<button
