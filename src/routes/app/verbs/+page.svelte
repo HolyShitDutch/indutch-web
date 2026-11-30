@@ -77,7 +77,7 @@
 	}
 
 	const chip =
-		'inline-flex min-h-9 shrink-0 items-center rounded-xl border px-3 py-1.5 text-sm font-bold transition cursor-pointer';
+		'inline-flex min-h-11 shrink-0 items-center rounded-xl border px-3.5 py-2 text-sm font-bold transition cursor-pointer';
 	const chipOn = 'border-accent-orange bg-accent-orange/15 text-accent-orange-text';
 	const chipOff =
 		'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-accent-orange hover:text-[var(--text-primary)]';
@@ -105,7 +105,7 @@
 			{/each}
 		</div>
 
-		<label class="flex min-h-9 items-center gap-2.5 text-sm font-bold cursor-pointer">
+		<label class="flex min-h-11 items-center gap-2.5 text-sm font-bold cursor-pointer">
 			<input type="checkbox" bind:checked={filter.mistakesOnly} class="h-4 w-4 accent-[var(--color-accent-orange)]" />
 			{t(lang, 'onlyMistakes')}
 			<span class="tabular-nums text-xs font-semibold text-[var(--text-secondary)]">{verbs.mistakeIds.size}</span>

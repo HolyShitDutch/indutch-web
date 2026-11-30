@@ -43,8 +43,15 @@
 	let sessionXp = $state(0);
 	let reviewed = $state(0);
 	let startMs = $state(Date.now());
+	let doneSeconds = $state(0);
 	let lastActiveMs = Date.now();
 	let unsentSeconds = 0;
+
+	function scrollToTop() {
+		if (typeof window !== 'undefined') {
+			window.scrollTo({ top: 0, behavior: 'instant' });
+		}
+	}
 
 	let revealEl = $state<HTMLButtonElement | null>(null);
 	let ratingEls = $state<HTMLButtonElement[]>([]);
@@ -82,6 +89,7 @@
 		sessionXp = 0;
 		reviewed = 0;
 		startMs = Date.now();
+		doneSeconds = 0;
 		lastActiveMs = startMs;
 		if (queue.length === 0) {
 			phase = 'empty';
@@ -138,9 +146,11 @@
 		const pick = pickNext(queue, learning, Date.now());
 		if (!pick) {
 			current = undefined;
+			doneSeconds = Math.max(0, (Date.now() - startMs) / 1000);
 			speaker.stop();
 			speaker.playChime('complete');
 			phase = 'done';
+			scrollToTop();
 			return;
 		}
 		if (pick.from === 'queue') {
@@ -151,6 +161,7 @@
 			learning = learning.filter((_, i) => i !== pick.index);
 		}
 		shown++;
+		scrollToTop();
 		void showCard();
 	}
 
@@ -207,7 +218,7 @@
 	{#if phase === 'session' && current}
 		{@const card = current.card}
 		{@const c = current.conjugation}
-		<main id="main" class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6 outline-none">
+		<main id="main" tabindex="-1" class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pt-6 outline-none">
 			{#if extraOnly && shown === 1}
 				<p class="rounded-2xl bg-accent-cyan/10 px-4 py-3 text-sm text-accent-cyan-text">{t(lang, 'verbsExtraNotice')}</p>
 			{/if}
@@ -257,7 +268,7 @@
 				{/if}
 			</section>
 
-			<div class="sticky bottom-0 pb-[env(safe-area-inset-bottom)]">
+			<div class="sticky bottom-0 -mx-4 border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
 				{#if revealed}
 					<div class="grid grid-cols-4 gap-2">
 						{#each ratings as r, i}
@@ -267,7 +278,7 @@
 								onclick={() => rate(r.rating)}
 								class="flex flex-col items-center rounded-2xl py-3 font-extrabold text-on-accent transition hover:brightness-110 cursor-pointer {r.style}"
 							>
-								<span class="text-xs font-bold opacity-80">{intervals[i]}</span>
+								<span class="text-xs font-semibold">{intervals[i]}</span>
 								<span class="text-sm">{t(lang, r.label)}</span>
 							</button>
 						{/each}
@@ -300,12 +311,12 @@
 				</div>
 				<div class="space-y-1">
 					<div class="flex justify-center text-accent-lime-text" aria-hidden="true"><Target size={28} strokeWidth={2.25} /></div>
-					<div class="tabular-nums text-xl font-black text-accent-lime-text" aria-hidden="true">{reviewed}</div>
-					<div class="text-xs text-[var(--text-secondary)]">{t(lang, 'reviewedCount', { n: reviewed })}</div>
+					<div class="tabular-nums text-xl font-black text-accent-lime-text">{reviewed}</div>
+					<div class="text-xs text-[var(--text-secondary)]">{t(lang, 'reviewedLabel')}</div>
 				</div>
 				<div class="space-y-1">
 					<div class="flex justify-center text-accent-cyan-text" aria-hidden="true"><Timer size={28} strokeWidth={2.25} /></div>
-					<div class="tabular-nums text-xl font-black text-accent-cyan-text">{formatDurationMSS((Date.now() - startMs) / 1000)}</div>
+					<div class="tabular-nums text-xl font-black text-accent-cyan-text">{formatDurationMSS(doneSeconds)}</div>
 					<div class="text-xs text-[var(--text-secondary)]">{t(lang, 'studyTime')}</div>
 				</div>
 			</div>

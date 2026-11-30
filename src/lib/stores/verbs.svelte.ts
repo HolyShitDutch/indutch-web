@@ -23,6 +23,7 @@ function load(key: string): ReviewEvent[] {
 class VerbStore {
 	events = $state<ReviewEvent[]>([]);
 	private key: string | null = null;
+	private listening = false;
 
 	memories = $derived<Map<string, Memory>>(replayMemories(this.events));
 
@@ -42,12 +43,19 @@ class VerbStore {
 		)
 	);
 
-	/** Loads the log of the signed-in account. */
+	/** Loads (or refreshes) the log of the signed-in account. */
 	open(username: string) {
 		const key = KEY_PREFIX + username;
-		if (key === this.key) return;
 		this.key = key;
 		this.events = load(key);
+		if (browser && !this.listening) {
+			this.listening = true;
+			window.addEventListener('storage', (e) => {
+				if (this.key && e.key === this.key) {
+					this.events = load(this.key);
+				}
+			});
+		}
 	}
 
 	record(cardId: string, rating: Rating): number {
