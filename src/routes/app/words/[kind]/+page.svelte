@@ -248,8 +248,9 @@
 	{/if}
 </main>
 
+<!-- Phones: sits on top of the layout's bottom tab bar (3.5rem + its border). -->
 {#if practiceCount > 0}
-	<div class="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/90 p-4 backdrop-blur-md">
+	<div class="fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-20 border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/90 p-4 backdrop-blur-md sm:bottom-0 sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
 		<div class="mx-auto max-w-2xl">
 			<a
 				href={`/app/flashcards/${kind}`}

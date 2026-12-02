@@ -235,6 +235,8 @@ const en = {
 	passkeyVerifying: 'Verifying…',
 	yourChoice: 'your choice',
 	passkeyUnsupported: 'Passkeys are not supported in this browser.',
+	passkeyUnsupportedHelp:
+		'This browser can’t use passkeys, which InDutch signs in with. Open indutch.app in Safari, Chrome, Firefox or Edge.',
 	signInFailed: 'Could not sign in. Try again.',
 	signUpFailed: 'Could not create account. Try again.',
 	devSignInFailed: 'Dev sign-in failed.',
@@ -499,6 +501,7 @@ const zhHant: Record<StringKey, string> = {
 	passkeyVerifying: '驗證中…',
 	yourChoice: '你的選擇',
 	passkeyUnsupported: '此瀏覽器不支援通行密鑰。',
+	passkeyUnsupportedHelp: '此瀏覽器無法使用通行密鑰，而 InDutch 需要它登入。請改用 Safari、Chrome、Firefox 或 Edge 開啟 indutch.app。',
 	signInFailed: '無法登入，請再試一次。',
 	signUpFailed: '無法建立帳號，請再試一次。',
 	devSignInFailed: '開發者登入失敗。',

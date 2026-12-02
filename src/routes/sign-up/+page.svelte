@@ -4,7 +4,7 @@
 	import { registerPasskeyToCookie, webauthnSupported, type PasskeyStep } from '$lib/api/webauthn';
 	import { t } from '$lib/i18n/strings';
 	import { settings } from '$lib/stores/settings.svelte';
-	import { Sparkles } from 'lucide-svelte';
+	import { onMount } from 'svelte';
 
 	let lang = $derived(settings.appLang);
 	let username = $state('');
@@ -14,6 +14,14 @@
 	let usernameEl = $state<HTMLInputElement | null>(null);
 
 	const isDev = import.meta.env.DEV;
+
+	// Known after mount (prerendered pages can't ask the browser). Some browsers, Epiphany
+	// (WebKitGTK) among them, have no WebAuthn: say so up front instead of offering a
+	// button that can only fail.
+	let supported = $state(true);
+	onMount(() => {
+		supported = webauthnSupported();
+	});
 	const USERNAME_RE = /^[a-zA-Z0-9_-]{2,31}$/;
 	let usernameInvalid = $state(false);
 
@@ -92,12 +100,6 @@
 
 	<div class="card-surface w-full max-w-md rounded-3xl p-7 sm:p-8">
 		<div class="text-center">
-			<div
-				class="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-orange/15 text-accent-orange-text"
-				aria-hidden="true"
-			>
-				<Sparkles size={28} strokeWidth={2.25} aria-hidden="true" />
-			</div>
 			<h1 class="text-2xl font-black">{t(lang, 'signUp')}</h1>
 			<p class="mt-2 text-sm text-[var(--text-secondary)]">
 				{lang === 'zh-Hant'
@@ -105,6 +107,12 @@
 					: 'Create an account with a passkey — no password needed, and username is optional.'}
 			</p>
 		</div>
+
+		{#if !supported}
+			<p class="mt-5 rounded-2xl bg-[var(--bg-subtle)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+				{t(lang, 'passkeyUnsupportedHelp')}
+			</p>
+		{/if}
 
 		<!-- Persistent live regions: errors are alerts, passkey progress is a status -->
 		<div role="alert" class="empty:hidden mt-5">{#if error}<p
@@ -141,9 +149,9 @@
 
 			<button
 				type="submit"
-				disabled={working}
+				disabled={working || !supported}
 				aria-busy={working}
-				class="glow-orange w-full rounded-2xl bg-gradient-to-r from-accent-orange to-accent-magenta px-5 py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 disabled:opacity-70 cursor-pointer"
+				class="glow-orange w-full rounded-2xl bg-gradient-to-r from-accent-orange to-accent-magenta px-5 py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
 			>
 				{#if stepMessage}
 					{stepMessage}

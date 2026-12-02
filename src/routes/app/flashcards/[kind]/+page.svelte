@@ -268,7 +268,7 @@
 			</a>
 		</main>
 	{:else if currentCard}
-		<main id="main" tabindex="-1" class="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-between px-4 py-6 outline-none">
+		<main id="main" tabindex="-1" class="mx-auto flex w-full max-w-xl flex-1 flex-col items-center px-4 py-6 outline-none">
 			<p class="font-mono text-sm font-bold text-[var(--text-secondary)]" role="status" aria-atomic="true">
 				{index + 1} / {cards.length}
 			</p>
