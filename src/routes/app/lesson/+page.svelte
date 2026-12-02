@@ -716,7 +716,7 @@
 			id="main"
 			tabindex="-1"
 			bind:this={mainEl}
-			class="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-between px-4 pt-4 pb-0 outline-none sm:px-6 sm:pt-5"
+			class="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-4 pb-0 outline-none sm:px-6 sm:pt-5"
 		>
 			<div class="space-y-5 pb-4">
 				{#if currentExercise.kind.type === 'introduce'}
