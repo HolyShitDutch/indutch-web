@@ -5,6 +5,7 @@
 	import { t } from '$lib/i18n/strings';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { onMount } from 'svelte';
+	import { ArrowLeft } from 'lucide-svelte';
 
 	let lang = $derived(settings.appLang);
 	let username = $state('');
@@ -151,7 +152,9 @@
 				type="submit"
 				disabled={working || !supported}
 				aria-busy={working}
-				class="glow-orange w-full rounded-2xl bg-gradient-to-r from-accent-orange to-accent-magenta px-5 py-3.5 text-base font-extrabold text-on-accent transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+				class="w-full rounded-2xl px-5 py-3.5 text-base font-extrabold transition {supported
+					? 'glow-orange cursor-pointer bg-gradient-to-r from-accent-orange to-accent-magenta text-on-accent hover:brightness-110 disabled:opacity-70'
+					: 'cursor-not-allowed border border-dashed border-[var(--border-strong)] text-[var(--text-muted)]'}"
 			>
 				{#if stepMessage}
 					{stepMessage}
@@ -183,4 +186,12 @@
 			</div>
 		{/if}
 	</div>
+
+	<a
+		href="/"
+		class="mt-6 inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+	>
+		<ArrowLeft size={16} strokeWidth={2.25} aria-hidden="true" />
+		{t(lang, 'backToHomePage')}
+	</a>
 </main>
