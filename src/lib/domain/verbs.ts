@@ -120,12 +120,28 @@ export function verbItems(decks: readonly Deck[]): VerbItem[] {
 		}
 	}
 	// Drop multi-word phrases (e.g. "honger hebben", "het eens zijn") when their base
-	// verb ("hebben", "zijn") is already in the list as a standalone irregular verb.
+	// verb ("hebben", "zijn") is already in the list as a standalone irregular verb, and
+	// separable compounds ("afwassen", "opstaan") whose base verb is: their forms are the
+	// base's with the particle ("was af", "waste af", "afgewassen"), nothing new to learn.
 	return all.filter((item) => {
+		const base = separableBase(item.card, item.conjugation);
+		if (base && standalone.has(base)) return false;
 		if (!/\s/.test(item.card.dutch.trim())) return true;
-		const base = finiteVerb(item.conjugation.present.wij).toLowerCase();
-		return !standalone.has(base);
+		return !standalone.has(finiteVerb(item.conjugation.present.wij).toLowerCase());
 	});
+}
+
+/**
+ * The base verb of a separable compound, from where its present splits off the particle:
+ * "afwassen" (ik was af) -> "wassen". Null for anything else, including inseparable
+ * verbs ("vergeven": ik vergeef) and phrases ("zich scheren").
+ */
+export function separableBase(card: Pick<Card, 'dutch'>, c: Conjugation): string | null {
+	const dutch = card.dutch.trim().toLowerCase();
+	if (/\s/.test(dutch)) return null;
+	const particle = words(c.present.ik).slice(1).join('').toLowerCase();
+	if (!particle || !dutch.startsWith(particle) || dutch.length === particle.length) return null;
+	return dutch.slice(particle.length);
 }
 
 /** "heeft gelezen", "is opgestaan"; both for a verb that takes either. */

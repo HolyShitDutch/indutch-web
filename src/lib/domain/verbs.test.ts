@@ -18,6 +18,7 @@ import {
 	sessionSteps,
 	stemVowel,
 	verbFilterQuery,
+	separableBase,
 	verbItems,
 	vowelPattern,
 	type VerbItem
@@ -44,6 +45,11 @@ const ROWS: Record<string, string> = {
 	lezen: 'lees|leest|leest|lezen|lezen|lezen|las|lazen|hebben|gelezen',
 	schrijven: 'schrijf|schrijft|schrijft|schrijven|schrijven|schrijven|schreef|schreven|hebben|geschreven',
 	kijken: 'kijk|kijkt|kijkt|kijken|kijken|kijken|keek|keken|hebben|gekeken',
+	wassen: 'was|wast|wast|wassen|wassen|wassen|waste|wasten|hebben|gewassen',
+	afwassen: 'was af|wast af|wast af|wassen af|wassen af|wassen af|waste af|wasten af|hebben|afgewassen',
+	staan: 'sta|staat|staat|staan|staan|staan|stond|stonden|hebben|gestaan',
+	oversteken:
+		'steek over|steekt over|steekt over|steken over|steken over|steken over|stak over|staken over|hebben/zijn|overgestoken',
 	opstaan: 'sta op|staat op|staat op|staan op|staan op|staan op|stond op|stonden op|zijn|opgestaan',
 	bakken: 'bak|bakt|bakt|bakken|bakken|bakken|bakte|bakten|hebben|gebakken',
 	kopen: 'koop|koopt|koopt|kopen|kopen|kopen|kocht|kochten|hebben|gekocht',
@@ -107,6 +113,27 @@ describe('isIrregular', () => {
 		expect(
 			verbItems([deck(['hebben', 'honger hebben', 'houden van'])]).map((i) => i.card.dutch)
 		).toEqual(['hebben', 'houden van']);
+	});
+
+	it('drops separable compounds whose base verb is in the list, after it or before', () => {
+		expect(
+			verbItems([deck(['afwassen', 'wassen', 'opstaan', 'staan', 'verkopen', 'kopen'])]).map((i) => i.card.dutch)
+		).toEqual(['wassen', 'staan', 'verkopen', 'kopen']);
+	});
+
+	it('keeps a separable compound without its base verb in the list', () => {
+		expect(verbItems([deck(['oversteken', 'afwassen'])]).map((i) => i.card.dutch)).toEqual([
+			'oversteken',
+			'afwassen'
+		]);
+	});
+
+	it('finds the base of separable compounds only', () => {
+		const base = (name: string) => separableBase(card(name), card(name).conjugation!);
+		expect(base('afwassen')).toBe('wassen');
+		expect(base('oversteken')).toBe('steken');
+		expect(base('verkopen')).toBeNull();
+		expect(base('houden van')).toBeNull();
 	});
 });
 
