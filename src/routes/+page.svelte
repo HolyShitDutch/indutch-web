@@ -3,21 +3,29 @@
 	import type { Language } from '$lib/domain/types';
 	import { t } from '$lib/i18n/strings';
 	import { settings } from '$lib/stores/settings.svelte';
+	import { onMount } from 'svelte';
 	import {
 		ArrowRight,
 		Brain,
 		ClipboardList,
 		Headphones,
 		KeyRound,
+		Languages,
 		Library,
 		WifiOff
 	} from 'lucide-svelte';
 
+	// Prerendered in English; in the browser, the saved choice or else the browser's language.
 	let lang = $state<Language>('en');
+	onMount(() => {
+		lang = settings.appLang;
+	});
 
-	function setLang(next: Language) {
-		lang = next;
-		settings.uiLanguage = next;
+	let otherLang = $derived<Language>(lang === 'en' ? 'zh-Hant' : 'en');
+
+	function switchLang() {
+		lang = otherLang;
+		settings.uiLanguage = lang;
 	}
 
 	// This page has its own language toggle; keep <html lang> in sync (WCAG 3.1.1).
@@ -40,61 +48,39 @@
 
 <div class="rave-backdrop min-h-screen">
 	<!-- Top Navbar -->
-	<header class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-		<a href="/" class="flex items-center gap-3">
+	<header class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-5 sm:py-5">
+		<a href="/" class="flex min-w-0 items-center gap-2.5 sm:gap-3">
 			<img
 				src="/indutch-turkey-mark.svg"
 				alt=""
-				class="h-11 w-11 rounded-2xl bg-[var(--bg-subtle)] p-1"
+				class="h-9 w-9 shrink-0 rounded-xl bg-[var(--bg-subtle)] p-1 sm:h-11 sm:w-11 sm:rounded-2xl"
 			/>
-			<span
-				class="brand-wordmark text-2xl font-black tracking-tight"
-			>
-				InDutch
-			</span>
+			<span class="brand-wordmark text-xl font-black tracking-tight sm:text-2xl">InDutch</span>
 		</a>
 
-		<div class="flex items-center gap-3">
-			<!-- Language Toggle -->
-			<div
-				class="flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] p-1 text-xs font-bold"
-				role="group"
-				aria-label="Language / 語言"
+		<div class="flex shrink-0 items-center gap-1 sm:gap-3">
+			<!-- One quiet switch to the other language; the page already follows the browser's. -->
+			<button
+				type="button"
+				onclick={switchLang}
+				lang={otherLang}
+				aria-label={otherLang === 'en' ? 'Switch to English' : '切換為中文'}
+				class="inline-flex min-h-10 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] cursor-pointer"
 			>
-				<button
-					type="button"
-					onclick={() => setLang('en')}
-					aria-pressed={lang === 'en'}
-					aria-label="English"
-					lang="en"
-					class="rounded-full px-3 py-1 transition cursor-pointer {lang === 'en'
-						? 'bg-accent-orange text-on-accent'
-						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-				>
-					EN
-				</button>
-				<button
-					type="button"
-					onclick={() => setLang('zh-Hant')}
-					aria-pressed={lang === 'zh-Hant'}
-					lang="zh-Hant"
-					class="rounded-full px-3 py-1 transition cursor-pointer {lang === 'zh-Hant'
-						? 'bg-accent-orange text-on-accent'
-						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-				>
-					繁體中文
-				</button>
-			</div>
+				<Languages size={16} strokeWidth={2.25} aria-hidden="true" />
+				{otherLang === 'en' ? 'EN' : '中文'}
+			</button>
 
 			<a
 				href="/sign-in"
-				class="hidden rounded-full border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold transition hover:border-accent-orange sm:inline-block"
+				class="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-semibold transition hover:text-accent-orange-text sm:border sm:border-[var(--border-strong)] sm:px-4 sm:hover:border-accent-orange"
 			>
 				{t(lang, 'signIn')}
 			</a>
+			<!-- On phones the hero's own button, right below, does this. -->
 			<a
 				href="/sign-up"
-				class="rounded-full bg-accent-orange px-4 py-2 text-sm font-bold text-on-accent shadow-lg transition hover:brightness-110"
+				class="hidden min-h-10 items-center rounded-full bg-accent-orange px-4 text-sm font-bold text-on-accent shadow-lg transition hover:brightness-110 sm:inline-flex"
 			>
 				{t(lang, 'startLearning')}
 			</a>

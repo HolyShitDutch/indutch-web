@@ -5,7 +5,7 @@
 	import { app } from '$lib/stores/app.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { onMount } from 'svelte';
-	import { Settings, WifiOff } from 'lucide-svelte';
+	import { ChartColumn, House, Library, Settings, WifiOff } from 'lucide-svelte';
 	import type { LucideIcon } from '$lib/icons/categoryIcon';
 
 	let { children } = $props();
@@ -17,11 +17,13 @@
 			page.url.pathname.startsWith('/app/verbs/practice')
 	);
 
-	const navItems: { href: string; labelKey: StringKey; icon?: LucideIcon; exact?: boolean }[] = [
-		{ href: '/app', labelKey: 'navHome', exact: true },
-		{ href: '/app/decks', labelKey: 'navDecks' },
-		{ href: '/app/stats', labelKey: 'navStats' },
-		{ href: '/app/settings', labelKey: 'navSettings', icon: Settings }
+	// `iconOnly`: shown as just the icon in the top bar (wide screens); the bottom tab bar
+	// on phones shows every item with its icon and label.
+	const navItems: { href: string; labelKey: StringKey; icon: LucideIcon; iconOnly?: boolean; exact?: boolean }[] = [
+		{ href: '/app', labelKey: 'navHome', icon: House, exact: true },
+		{ href: '/app/decks', labelKey: 'navDecks', icon: Library },
+		{ href: '/app/stats', labelKey: 'navStats', icon: ChartColumn },
+		{ href: '/app/settings', labelKey: 'navSettings', icon: Settings, iconOnly: true }
 	];
 
 	function isActive(href: string, exact = false): boolean {
@@ -100,20 +102,20 @@
 						<span class="brand-wordmark text-xl font-black">InDutch</span>
 					</a>
 
-					<nav aria-label={t(lang, 'mainNav')} class="flex items-center gap-1 sm:gap-2">
+					<nav aria-label={t(lang, 'mainNav')} class="hidden items-center gap-2 sm:flex">
 						{#each navItems as item}
 							{@const active = isActive(item.href, item.exact)}
 							{@const NavIcon = item.icon}
 							<a
 								href={item.href}
 								aria-current={active ? 'page' : undefined}
-								aria-label={item.icon ? t(lang, item.labelKey) : undefined}
-								title={item.icon ? t(lang, item.labelKey) : undefined}
+								aria-label={item.iconOnly ? t(lang, item.labelKey) : undefined}
+								title={item.iconOnly ? t(lang, item.labelKey) : undefined}
 								class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl px-3 py-1.5 text-sm font-bold transition {active
 									? 'bg-accent-orange/15 text-accent-orange-text underline decoration-2 underline-offset-4'
 									: 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'}"
 							>
-								{#if NavIcon}
+								{#if item.iconOnly}
 									<NavIcon size={20} strokeWidth={2.25} aria-hidden="true" />
 								{:else}
 									{t(lang, item.labelKey)}
@@ -126,5 +128,34 @@
 		{/if}
 
 		{@render children()}
+
+		{#if !isImmersive}
+			<!-- Phones: the same links as a bottom tab bar, where the thumb is. The spacer keeps
+			     the end of the page clear of it. -->
+			<div class="h-[calc(4.5rem+env(safe-area-inset-bottom))] sm:hidden" aria-hidden="true"></div>
+			<nav
+				aria-label={t(lang, 'mainNav')}
+				class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/90 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-md sm:hidden"
+			>
+				<ul class="grid grid-cols-4">
+					{#each navItems as item}
+						{@const active = isActive(item.href, item.exact)}
+						{@const NavIcon = item.icon}
+						<li>
+							<a
+								href={item.href}
+								aria-current={active ? 'page' : undefined}
+								class="flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-bold transition {active
+									? 'text-accent-orange-text'
+									: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+							>
+								<NavIcon size={22} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
+								<span class="max-w-full truncate">{t(lang, item.labelKey)}</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</nav>
+		{/if}
 	{/if}
 </div>

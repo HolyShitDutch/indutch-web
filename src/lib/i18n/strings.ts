@@ -34,7 +34,7 @@ const en = {
 		'Hear every word and example sentence at normal speed or 0.6× tortoise mode.',
 	featureCefrTitle: 'CEFR A1–B1 Curriculum',
 	featureCefrBody:
-		'Structured units from everyday greetings to verb conjugations and full sentences, in English and Traditional Chinese.',
+		'Structured units from everyday greetings to verb conjugations and full sentences.',
 	featureVerbsTitle: 'Irregular Verb Drills',
 	featureVerbsBody:
 		'Practice Dutch principal parts (lachen – lachte – gelachen) with zijn highlights and playable example sentences.',
@@ -301,7 +301,7 @@ const zhHant: Record<StringKey, string> = {
 	featureVoicesTitle: '清晰荷蘭語發音',
 	featureVoicesBody: '每個單字與例句都能聽原速發音，也支援 0.6× 烏龜慢速播放。',
 	featureCefrTitle: 'CEFR A1–B1 系統單元',
-	featureCefrBody: '從日常問候、動詞變化到完整造句，支援繁體中文與英文學習。',
+	featureCefrBody: '從日常問候、動詞變化到完整造句。',
 	featureVerbsTitle: '不規則動詞特訓',
 	featureVerbsBody: '直接背三態（lachen – lachte – gelachen），特別標示 zijn 助動詞並附可播放例句。',
 	featureOfflineTitle: '離線優先行動版',
