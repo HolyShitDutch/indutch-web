@@ -18,7 +18,14 @@ import {
 	totalXp,
 	type ProgressState
 } from '$lib/domain/progress';
-import type { Card, Catalog, Deck, Rating } from '$lib/domain/types';
+import type {
+	Card,
+	Catalog,
+	CatalogImport,
+	CatalogImportResult,
+	Deck,
+	Rating
+} from '$lib/domain/types';
 import { getOrCreateDeviceId } from './settings.svelte';
 
 class AppStore {
@@ -201,6 +208,17 @@ class AppStore {
 		} catch (err) {
 			console.warn('Sync focus deck failed:', err);
 		}
+	}
+
+	async importCatalog(payload: CatalogImport): Promise<CatalogImportResult> {
+		const res = await api.importCatalog(payload);
+		this.catalog = await api.getCatalog();
+		return res;
+	}
+
+	async deleteUserCategory(categoryId: string): Promise<void> {
+		await api.deleteUserCategory(categoryId);
+		this.catalog = await api.getCatalog();
 	}
 }
 

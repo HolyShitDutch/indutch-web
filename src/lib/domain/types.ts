@@ -91,6 +91,34 @@ export interface Category {
 	slug: string;
 	name: LocalizedText;
 	symbol: string;
+	isPrivate?: boolean;
+}
+
+export interface CatalogImportCard {
+	dutch: string;
+	translation: LocalizedText;
+	ipa?: string;
+	level?: Level;
+	example?: Example;
+}
+
+export interface CatalogImportDeck {
+	slug: string;
+	name: LocalizedText;
+	cards: CatalogImportCard[];
+}
+
+export interface CatalogImport {
+	slug: string;
+	name: LocalizedText;
+	symbol?: string;
+	decks: CatalogImportDeck[];
+}
+
+export interface CatalogImportResult {
+	categoryId: string;
+	decksImported: number;
+	cardsImported: number;
 }
 
 export interface Catalog {

@@ -1,5 +1,7 @@
 import type {
 	Catalog,
+	CatalogImport,
+	CatalogImportResult,
 	ProgressPayload,
 	ReviewEvent,
 	StudyDay
@@ -99,6 +101,25 @@ export const api = {
 
 	getCatalog(): Promise<Catalog> {
 		return request<Catalog>('/api/catalog');
+	},
+
+	importCatalog(payload: CatalogImport): Promise<CatalogImportResult> {
+		return request<CatalogImportResult>(
+			'/api/me/catalog/import',
+			{
+				method: 'POST',
+				body: JSON.stringify(payload)
+			},
+			true
+		);
+	},
+
+	deleteUserCategory(categoryId: string): Promise<void> {
+		return request<void>(
+			`/api/me/catalog/categories/${encodeURIComponent(categoryId)}`,
+			{ method: 'DELETE' },
+			true
+		);
 	},
 
 	getProgress(): Promise<ProgressPayload> {
